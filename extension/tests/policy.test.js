@@ -1,4 +1,4 @@
-// Unit tests for the client-side pre-filter (F-02) and policy (BR-02, BR-03, BR-05, BR-08).
+// Unit tests for the client-side pre-filter (F-02) and policy (BR-02, BR-03, BR-05, BR-08, BR-12).
 // Run: npm test
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { DEFAULT_RULES } from "../lib/default-rules.js";
 import {
-  PROFILES, isAllowlisted, isPositive, normalizeDomain, textDecision, unavailableVerdict,
+  PROFILES, REPORTABLE_LABELS, isAllowlisted, isPositive, mergeAllowlists, normalizeDomain, textDecision, unavailableVerdict,
 } from "../lib/policy.js";
 import { RuleSet, toJsRegex } from "../lib/rules.js";
 
@@ -51,6 +51,15 @@ test("BR-03: allowlist covers subdomains, not look-alikes", () => {
   assert.ok(!isAllowlisted("", list));
 });
 
+test("BR-12: global + local allowlist merge deduplicates and preserves global order", () => {
+  const merged = mergeAllowlists(
+    ["gov.vn", "https://wikipedia.org/wiki"],
+    [{ domain: "vnexpress.net" }, { domain: "wikipedia.org" }, { domain: "bad domain" }],
+  );
+  assert.deepEqual(merged.map((e) => e.domain), ["gov.vn", "wikipedia.org", "vnexpress.net"]);
+  assert.ok(isAllowlisted("sub.gov.vn", merged));
+});
+
 test("normalizeDomain accepts URLs and rejects junk (UC4 2a)", () => {
   assert.equal(normalizeDomain("https://www.Example.com/path?q=1"), "www.example.com");
   assert.equal(normalizeDomain("example.com:8080"), "example.com");
@@ -64,6 +73,10 @@ test("BR-08: fallback verdict is UNKNOWN, never BENIGN", () => {
   assert.equal(v.label, "UNKNOWN");
   assert.equal(v.confidence, 0);
   assert.equal(isPositive(v), false);
+});
+
+test("reportable labels cover the four concrete verdict classes", () => {
+  assert.deepEqual(REPORTABLE_LABELS, ["BENIGN", "SPAM", "FAKE_NEWS", "GAMBLING_AD"]);
 });
 
 test("JS default rules mirror backend default_rules.py", () => {
