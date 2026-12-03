@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Detection rules — Browsie Trust Console{% endblock %}
+{% block eyebrow %}CONFIGURATION{% endblock %}
+{% block heading %}Detection rules{% endblock %}
+{% block subtitle %}{{ total_rules }} rules · published as ruleset {{ ruleset_version }}. Every change is versioned and audited.{% endblock %}
+
+{% block content %}
+<section class="grid-2">
+  <div class="form-stack">
+    {% for cat, title in [('GAMBLING', 'Gambling ad rules'), ('SPAM', 'Spam rules'), ('FAKE_NEWS', 'Possible fake news rules')] %}
+    <div class="card">
+      <div class="card-head">
+        <h2>{{ title }}</h2>
+        <span class="muted">{{ grouped[cat]|length }} rules</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Pattern</th><th>Weight</th><th>State</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for r in grouped[cat] %}
+          <tr>
+            <td><strong>{{ r.id }}</strong></td>
+            <td style="max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <code title="{{ r.pattern }}">{{ r.pattern }}</code>
+            </td>
+            <td>{{ "%.2f"|format(r.weight) }}</td>
+            <td>{{ 'Enabled' if r.enabled else 'Disabled' }}</td>
+            <td class="actions-cell">
+              {% if user.can_write() %}
+              <form method="post" action="/admin/rules/{{ r.id }}/toggle">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="enabled" value="{{ 'false' if r.enabled else 'true' }}">
+                <button class="btn btn-sm" type="submit">{{ 'Disable' if r.enabled else 'Enable' }}</button>
+              </form>
+              <a class="btn btn-sm" href="/admin/rules?edit={{ r.id }}">Edit</a>
+              <form method="post" action="/admin/rules/{{ r.id }}/delete">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+              </form>
+              {% else %}
+              <span class="muted">Read-only</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted">No rules in this category.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="form-stack">
+    <div class="card">
+      <div class="card-head">
+        <h2>{{ 'Edit rule' if editing else 'Add a rule' }}</h2>
+        {% if editing %}<a class="btn btn-sm" href="/admin/rules">Clear</a>{% endif %}
+      </div>
+      {% if user.can_write() %}
+      <form method="post" action="/admin/rules" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label for="rule_id">Rule id</label>
+          <input id="rule_id" name="rule_id" value="{{ editing.id if editing else '' }}" placeholder="g-brand" required>
+          <span class="muted">Stable identifier, 2-64 chars: a-z, 0-9, dot, dash, underscore.</span>
+        </div>
+        <div class="field">
+          <label for="pattern">Regular expression</label>
+          <textarea id="pattern" name="pattern" rows="3" required>{{ editing.pattern if editing else '' }}</textarea>
+          <span class="muted">Python/JavaScript compatible, case-insensitive. Invalid patterns are rejected before saving.</span>
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            {% set cur_cat = editing.category if editing else 'GAMBLING' %}
+            <option value="GAMBLING" {% if cur_cat == 'GAMBLING' %}selected{% endif %}>GAMBLING</option>
+            <option value="SPAM" {% if cur_cat == 'SPAM' %}selected{% endif %}>SPAM</option>
+            <option value="FAKE_NEWS" {% if cur_cat == 'FAKE_NEWS' %}selected{% endif %}>FAKE_NEWS</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="weight">Weight</label>
+          <input id="weight" name="weight" type="number" step="0.05" min="0" max="1" value="{{ '%.2f'|format(editing.weight) if editing else '0.50' }}" required>
+          <span class="muted">1.0 = hard evidence (gambling override); 0.3–0.6 = supporting signal.</span>
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <input id="description" name="description" value="{{ editing.description if editing else '' }}" maxlength="255" placeholder="Betting brand names">
+        </div>
+        <label class="inline-row" style="font-size:13px;">
+          <input type="checkbox" name="enabled" style="width:auto;" {% if not editing or editing.enabled %}checked{% endif %}>
+          <span>Enabled for every client</span>
+        </label>
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if editing else 'Publish rule' }}</button>
+      </form>
+      {% else %}
+      <p class="muted">Signed in as ANALYST (read-only). Only administrators may create, edit or delete rules.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>How a rule is scored</h2></div>
+      <p class="muted" style="margin-top:0;">Matched weights combine as independent evidence:</p>
+      <p><code>score = 1 - Π(1 - weight)</code></p>
+      <p class="muted" style="margin-bottom:0;">
+        A single weight-1.0 gambling match always flags the payload, even if the model disagrees. Text below the
+        sensitivity threshold is classified locally and never leaves the device.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

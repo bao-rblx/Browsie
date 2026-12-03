@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Accounts — Browsie Trust Console{% endblock %}
+{% block eyebrow %}ACCESS{% endblock %}
+{% block heading %}Operator accounts{% endblock %}
+{% block subtitle %}Administrators change configuration. Analysts can read every screen but cannot change anything.{% endblock %}
+
+{% block content %}
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2>Accounts</h2>
+      <span class="muted">{{ accounts|length }} total</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Account</th><th>Role</th><th>State</th><th>Last sign-in</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for acc in accounts %}
+        <tr>
+          <td>
+            <strong>{{ acc.display_name }}</strong>
+            <div class="muted">{{ acc.username }}</div>
+          </td>
+          <td><span class="pill {% if acc.role.value == 'ADMIN' %}pill-ADMIN{% endif %}">{{ acc.role.value }}</span></td>
+          <td>{{ 'Active' if acc.active else 'Disabled' }}</td>
+          <td class="muted">{{ acc.last_login_at|ago }}</td>
+          <td>
+            {% if user.can_write() %}
+            <form method="post" action="/admin/accounts/{{ acc.id }}/toggle" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="active" value="{{ 'false' if acc.active else 'true' }}">
+              <button class="btn btn-sm" type="submit">{{ 'Disable' if acc.active else 'Enable' }}</button>
+            </form>
+            {% else %}
+            <span class="muted">Read-only</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% if user.can_write() %}
+        <tr>
+          <td colspan="5" style="background:#f8fafc;">
+            <form method="post" action="/admin/accounts/{{ acc.id }}/update" class="inline-row" style="flex-wrap:wrap;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input name="display_name" value="{{ acc.display_name }}" aria-label="Display name" style="max-width:170px;">
+              <select name="role" aria-label="Role" style="padding:6px; border:1px solid #cbd5e1; border-radius:7px;">
+                <option value="ADMIN" {% if acc.role.value == 'ADMIN' %}selected{% endif %}>ADMIN</option>
+                <option value="ANALYST" {% if acc.role.value == 'ANALYST' %}selected{% endif %}>ANALYST</option>
+              </select>
+              <input name="password" type="password" placeholder="Leave blank to keep" aria-label="Reset password" style="max-width:170px;">
+              <button class="btn btn-sm btn-primary" type="submit">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-stack">
+    <div class="card">
+      <div class="card-head"><h2>Create an account</h2></div>
+      {% if user.can_write() %}
+      <form method="post" action="/admin/accounts" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" required placeholder="analyst">
+        </div>
+        <div class="field">
+          <label for="display_name">Display name</label>
+          <input id="display_name" name="display_name" placeholder="Tran Quang Minh">
+        </div>
+        <div class="field">
+          <label for="password">Temporary password</label>
+          <input id="password" name="password" type="password" required>
+          <span class="muted">At least 10 characters with a letter and a digit.</span>
+        </div>
+        <div class="field">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="ANALYST">ANALYST — read only</option>
+            <option value="ADMIN">ADMIN — full access</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Create account</button>
+      </form>
+      {% else %}
+      <p class="muted">Only administrators can create or modify accounts.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Sign-in policy</h2></div>
+      <p class="muted" style="margin:0;">
+        Passwords are stored as PBKDF2-SHA256 (260,000 iterations, per-account salt). Five failed attempts lock
+        the account for 15 minutes; every lockout is recorded in the audit trail.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

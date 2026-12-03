@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Overview — Browsie Trust Console{% endblock %}
+{% block eyebrow %}OPERATIONS{% endblock %}
+{% block heading %}Filter performance{% endblock %}
+{% block subtitle %}Last {{ stats.windowHours }} hours · generated {{ generated_at }}{% endblock %}
+
+{% block content %}
+<section class="kpis">
+  <div class="kpi">
+    <div class="kpi-label">Payloads analysed</div>
+    <div class="kpi-val">{{ stats.total }}</div>
+    <div class="kpi-sub">{{ stats.bySource.TEXT }} text · {{ stats.bySource.IMAGE }} image</div>
+  </div>
+  <div class="kpi kpi--warn">
+    <div class="kpi-label">Flagged</div>
+    <div class="kpi-val">{{ stats.flagged }}</div>
+    <div class="kpi-sub">{{ stats.flaggedPct }}% of traffic</div>
+  </div>
+  <div class="kpi kpi--ok">
+    <div class="kpi-label">Median latency</div>
+    <div class="kpi-val">{{ stats.latencyP50Ms }} <span style="font-size:14px;font-weight:500;">ms</span></div>
+    <div class="kpi-sub">p95 {{ stats.latencyP95Ms }} ms · {{ stats.cacheHits }} cache hits</div>
+  </div>
+  <div class="kpi kpi--danger">
+    <div class="kpi-label">Open corrections</div>
+    <div class="kpi-val">{{ stats.openFeedback }}</div>
+    <div class="kpi-sub"><a href="/admin/feedback">Review the queue →</a></div>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2>Verdict distribution</h2>
+      <span class="muted">{{ stats.activeRules }} rules · {{ stats.allowlistCount }} trusted domains</span>
+    </div>
+    {% set denom = stats.total if stats.total > 0 else 1 %}
+    {% for key, name in [('BENIGN','No issues'),('SPAM','Spam'),('FAKE_NEWS','Possible fake news'),('GAMBLING_AD','Gambling ad'),('UNKNOWN','Unverified')] %}
+    {% set count = stats.byLabel.get(key, 0) %}
+    <div class="bar-row">
+      <span>{{ name }}</span>
+      <div class="bar-track"><div class="bar-fill fill-{{ key }}" style="width: {{ (count / denom * 100)|round(1) }}%;"></div></div>
+      <strong style="text-align:right;">{{ count }}</strong>
+    </div>
+    {% endfor %}
+    <p class="muted" style="margin:12px 0 0;">
+      {{ stats.llmCalls }} model calls · {{ stats.total - stats.llmCalls }} decided locally or cached
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Window</h2></div>
+    <div class="tabs" style="margin-bottom:14px;">
+      {% for w in ['6h', '24h', '7d', '30d'] %}
+      <a class="tab {% if stats.window == w %}active{% endif %}" href="/admin?window={{ w }}">{{ w }}</a>
+      {% endfor %}
+    </div>
+    <table>
+      <tr><td class="muted">Ruleset</td><td><code>{{ stats.rulesetVersion }}</code></td></tr>
+      <tr><td class="muted">Model</td><td><code>{{ stats.model }}</code></td></tr>
+      <tr><td class="muted">Cache hits</td><td><strong>{{ stats.cacheHits }}</strong></td></tr>
+      <tr><td class="muted">Model calls</td><td><strong>{{ stats.llmCalls }}</strong></td></tr>
+    </table>
+    <p class="muted" style="margin:10px 0 0;">
+      Domain names are stored only as SHA-256 hashes; page text never reaches the server database.
+    </p>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2>Recent detections</h2>
+      <a class="btn btn-sm" href="/admin/detections">View all</a>
+    </div>
+    <table>
+      <thead>
+        <tr><th>When</th><th>Source</th><th>Verdict</th><th>Confidence</th><th>Latency</th><th>Site</th></tr>
+      </thead>
+      <tbody>
+        {% for d in recent %}
+        <tr>
+          <td class="muted">{{ d.timestamp|ago }}</td>
+          <td><code>{{ d.source_type.value }}</code></td>
+          <td><span class="pill pill-{{ d.label.value }}">{{ d.label.value }}</span></td>
+          <td>{{ (d.confidence * 100)|round|int }}%</td>
+          <td>{{ d.latency_ms|round(1) }} ms</td>
+          <td><code>{{ d.site_hash[:12] or '—' }}</code></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">No detections recorded in this window.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Corrections waiting</h2></div>
+    {% for f in open_fb %}
+    <div style="border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <span class="pill pill-{{ f.reported_label.value }}">{{ f.reported_label.value }}</span>
+        <span class="muted">→ {{ f.suggested_label.value }}</span>
+      </div>
+      {% if f.note %}<p style="margin:6px 0 4px;">{{ f.note }}</p>{% endif %}
+      <div class="muted">Detection #{{ f.detection_id }} · {{ f.created_at|ago }}</div>
+    </div>
+    {% else %}
+    <p class="muted">No open corrections.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

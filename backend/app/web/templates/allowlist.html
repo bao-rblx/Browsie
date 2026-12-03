@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Global allowlist — Browsie Trust Console{% endblock %}
+{% block eyebrow %}CONFIGURATION{% endblock %}
+{% block heading %}Global allowlist{% endblock %}
+{% block subtitle %}Trusted domains skip analysis for every user. A user's own list stays in the browser and cannot remove an entry managed here.{% endblock %}
+
+{% block content %}
+<section class="grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2>Trusted domains</h2>
+      <span class="muted">{{ entries|length }} entries</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Domain</th><th>Reason</th><th>Added</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td><strong>{{ e.domain }}</strong></td>
+          <td>{{ e.reason or '—' }}</td>
+          <td class="muted">{{ e.createdAt|fmt_time }}</td>
+          <td>
+            {% if user.can_write() %}
+            <form method="post" action="/admin/allowlist/{{ e.id }}/remove">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn btn-sm btn-danger" type="submit">Remove</button>
+            </form>
+            {% else %}
+            <span class="muted">Read-only</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">No global allowlist entries configured.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-stack">
+    <div class="card">
+      <div class="card-head"><h2>Trust a domain</h2></div>
+      {% if user.can_write() %}
+      <form method="post" action="/admin/allowlist" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label for="domain">Domain</label>
+          <input id="domain" name="domain" placeholder="vnexpress.net" required>
+          <span class="muted">Subdomains are covered. Use <code>*.example.com</code> for an explicit wildcard.</span>
+        </div>
+        <div class="field">
+          <label for="reason">Reason</label>
+          <input id="reason" name="reason" placeholder="Verified news publisher" maxlength="255">
+        </div>
+        <button class="btn btn-primary" type="submit">Add to global allowlist</button>
+      </form>
+      {% else %}
+      <p class="muted">Read-only account cannot modify the global allowlist.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Precedence</h2></div>
+      <p class="muted" style="margin:0;">
+        BR-03 and BR-12: the allowlist is checked before the rule engine, the cache and the model. A match returns
+        <span class="pill pill-BENIGN">No issues</span> immediately and no content is sent anywhere.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
