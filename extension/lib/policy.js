@@ -9,6 +9,7 @@ export const PROFILES = {
 };
 
 export const POSITIVE_LABELS = new Set(["SPAM", "FAKE_NEWS", "GAMBLING_AD"]);
+export const REPORTABLE_LABELS = ["BENIGN", "SPAM", "FAKE_NEWS", "GAMBLING_AD"];
 
 export const LABEL_TEXT = {
   SPAM: "Spam",
@@ -37,6 +38,20 @@ export function normalizeDomain(input) {
 
 export function hostOf(url) {
   try { return new URL(url).hostname.toLowerCase(); } catch { return ""; }
+}
+
+/** BR-12: merge admin-managed global allowlist ahead of the user's local list, deduplicating domains. */
+export function mergeAllowlists(globalList = [], localList = []) {
+  const seen = new Set();
+  const out = [];
+  for (const item of [...(globalList || []), ...(localList || [])]) {
+    const raw = typeof item === "string" ? item : item?.domain;
+    const domain = normalizeDomain(raw);
+    if (!domain || seen.has(domain)) continue;
+    seen.add(domain);
+    out.push(typeof item === "string" ? { domain, global: true } : { ...item, domain });
+  }
+  return out;
 }
 
 /** BR-03: exact host or any subdomain of an allowlisted domain. */

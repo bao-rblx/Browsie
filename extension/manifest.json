@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Browsie — AI Spam Filter",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "description": "Detects spam, fake news and image-embedded gambling ads with rules, OCR and Gemini.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "contextMenus", "offscreen", "activeTab"],
