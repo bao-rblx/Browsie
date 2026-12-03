@@ -14,6 +14,4 @@ venv
 eval/
 extension/
 docs/
-patches/
-goi-code/
 *.md
