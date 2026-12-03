@@ -39,6 +39,10 @@
       </form>
       <p id="alErr" class="error" role="alert"></p>
       <ul id="alList" class="plain"></ul>
+
+      <h3 data-i18n="opt.globalAllowlist"></h3>
+      <p class="muted" data-i18n="opt.globalAllowlistHint"></p>
+      <ul id="globalAlList" class="plain"></ul>
     </section>
 
     <section class="card stack" aria-labelledby="histHeading">
@@ -58,6 +62,7 @@
             <th scope="col" data-i18n="opt.colLabel"></th>
             <th scope="col" data-i18n="opt.colConf"></th>
             <th scope="col" data-i18n="opt.colSite"></th>
+            <th scope="col" data-i18n="opt.colAction"></th>
           </tr>
         </thead>
         <tbody id="histBody"></tbody>
@@ -80,6 +85,10 @@
         </div>
         <p id="beStatus" class="muted" role="status"></p>
       </form>
+      <p class="muted" data-i18n="opt.consoleHint"></p>
+      <div class="row">
+        <button type="button" id="openConsole" data-i18n="opt.openConsole"></button>
+      </div>
     </section>
   </main>
   <script type="module" src="options.js"></script>

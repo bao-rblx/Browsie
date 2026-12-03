@@ -1,6 +1,6 @@
-// Toolbar popup (UC3 view warnings, UC4 quick settings).
+// Toolbar popup (UC3 view warnings, UC4 quick settings, UC6 report incorrect verdict).
 import { applyI18n, t } from "../lib/i18n.js";
-import { hostOf, isAllowlisted, normalizeDomain } from "../lib/policy.js";
+import { REPORTABLE_LABELS, hostOf, isAllowlisted, mergeAllowlists, normalizeDomain } from "../lib/policy.js";
 import { getSettings, saveSettings } from "../lib/storage.js";
 
 const LEVELS = ["LOW", "MEDIUM", "HIGH"];
@@ -23,11 +23,13 @@ async function init() {
 
   const host = hostOf(tab?.url || "");
   $("host").textContent = host;
-  const allowed = isAllowlisted(host, s.allowlist);
+  const state = tab ? await chrome.runtime.sendMessage({ type: "getTabState", tabId: tab.id }) : null;
+  const mergedAllowlist = mergeAllowlists(state?.globalAllowlist || [], s.allowlist);
+  const allowed = isAllowlisted(host, mergedAllowlist);
   $("allowlistBtn").disabled = !host || allowed;
   $("allowlistBtn").textContent = t(lang, allowed ? "popup.siteAllowed" : "popup.allowSite");
 
-  await renderItems(s, host, allowed);
+  await renderItems(s, host, allowed, state);
   checkBackend();
 }
 
@@ -39,7 +41,63 @@ function setSensitivityUi(level) {
   $("sensitivity").setAttribute("aria-valuetext", text);
 }
 
-async function renderItems(s, host, allowed) {
+function buildFeedbackBox(verdict) {
+  const details = document.createElement("details");
+  details.className = "fb-details";
+  const summary = document.createElement("summary");
+  summary.textContent = t(lang, "fb.toggle");
+
+  const form = document.createElement("form");
+  form.className = "fb-form";
+  const lbl = document.createElement("label");
+  lbl.textContent = t(lang, "fb.correctLabel");
+  const select = document.createElement("select");
+  for (const code of REPORTABLE_LABELS) {
+    if (code === verdict.label) continue;
+    const opt = document.createElement("option");
+    opt.value = code;
+    opt.textContent = t(lang, `label.${code}`);
+    select.append(opt);
+  }
+  const note = document.createElement("input");
+  note.type = "text";
+  note.maxLength = 500;
+  note.placeholder = t(lang, "fb.notePlaceholder");
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "primary";
+  submit.textContent = t(lang, "fb.send");
+
+  const status = document.createElement("p");
+  status.className = "muted fb-status";
+
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    submit.disabled = true;
+    status.textContent = "";
+    const res = await chrome.runtime.sendMessage({
+      type: "reportFeedback",
+      detectionId: verdict.detectionId,
+      suggestedLabel: select.value,
+      note: note.value.trim(),
+    });
+    if (res?.error) {
+      status.className = "error fb-status";
+      status.textContent = t(lang, "fb.failed", { error: res.error });
+      submit.disabled = false;
+    } else {
+      status.className = "muted fb-status";
+      status.textContent = t(lang, "fb.sent");
+    }
+  });
+
+  form.append(lbl, select, note, submit, status);
+  details.append(summary, form);
+  return details;
+}
+
+async function renderItems(s, host, allowed, state) {
   const list = $("items");
   list.replaceChildren();
   const status = (key, vars) => ($("status").textContent = t(lang, key, vars));
@@ -48,7 +106,6 @@ async function renderItems(s, host, allowed) {
   if (!host) return status("popup.statusCantScan");
   if (allowed) return status("popup.statusAllowlisted");
 
-  const state = tab ? await chrome.runtime.sendMessage({ type: "getTabState", tabId: tab.id }) : null;
   const items = (state?.items || []).slice().sort((a, b) => b.ts - a.ts);
   items.length ? status("popup.statusItems", { n: items.length }) : status("popup.statusClean");
 
@@ -86,6 +143,7 @@ async function renderItems(s, host, allowed) {
     actions.append(dismiss);
 
     li.append(head, rationale, snippet, actions);
+    if (v.detectionId) li.append(buildFeedbackBox(v));
     list.append(li);
   }
 }

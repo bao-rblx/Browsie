@@ -11,3 +11,10 @@ input[type="range"] { width: 100%; }
 .lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .lang-switch button { border: 0; border-radius: 0; padding: 2px 8px; font-size: 12px; }
 .lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent, #fff); font-weight: 600; }
+
+.fb-details { margin-top: 8px; }
+.fb-details summary { cursor: pointer; font-size: 12px; color: var(--accent); font-weight: 600; }
+.fb-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.fb-form label { font-size: 12px; color: var(--muted); }
+.fb-form select, .fb-form input { width: 100%; font-size: 12px; }
+.fb-status { margin: 2px 0 0; font-size: 12px; }

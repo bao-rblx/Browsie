@@ -1,6 +1,8 @@
-main { max-width: 820px; margin: 24px auto; padding: 0 16px; }
+main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
 td.site { overflow-wrap: anywhere; }
-#alList li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
-#alForm input { flex: 1; }
+#alList li, #globalAlList li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
+#alForm { display: flex; gap: 8px; }
+#alForm input { flex: 1; min-width: 0; }
+h3 { margin: 8px 0 2px; font-size: 14px; }
