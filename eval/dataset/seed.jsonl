@@ -1,16 +1,120 @@
 {"id": "b-en-01", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "The city council approved a new budget for public libraries on Tuesday, adding funds for extended weekend hours."}
 {"id": "b-en-02", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "Researchers published a peer-reviewed study on sleep and memory in the journal Nature Neuroscience."}
+{"id": "b-en-03", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "Local volunteers planted four hundred native trees along the riverbank park this Saturday morning."}
+{"id": "b-en-04", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "The transport department announced minor schedule adjustments for commuter rail lines starting next Monday."}
+{"id": "b-en-05", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "A university engineering team demonstrated a low-cost water filtration prototype for rural schools."}
+{"id": "b-en-06", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "Weather forecasters expect mild temperatures and scattered afternoon showers across the coastal region."}
+{"id": "b-en-07", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "The museum of natural history will open a temporary exhibition on marine ecosystems next month."}
+{"id": "b-en-08", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "Quarterly retail data shows steady demand for household electronics and small kitchen appliances."}
+{"id": "b-en-09", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "Community clinics are offering seasonal influenza vaccinations by appointment throughout November."}
+{"id": "b-en-10", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "Software maintainers released a security patch addressing two configuration bugs in the web server."}
+{"id": "b-en-11", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "High school robotics clubs from twelve districts gathered for the annual regional qualifier."}
+{"id": "b-en-12", "label": "BENIGN", "lang": "en", "source": "TEXT", "text": "The national archive digitised over five thousand nineteenth-century municipal maps for public access."}
 {"id": "b-vi-01", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Thành phố Hồ Chí Minh triển khai thêm 20 tuyến xe buýt điện phục vụ người dân từ tháng tới."}
 {"id": "b-vi-02", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Trường đại học công bố lịch thi học kỳ và hướng dẫn đăng ký môn học trực tuyến cho sinh viên."}
+{"id": "b-vi-03", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Sở Giao thông Vận tải thông báo điều chỉnh phân luồng tại nút giao trung tâm vào cuối tuần."}
+{"id": "b-vi-04", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Bệnh viện tuyến tỉnh tổ chức chương trình khám sức khỏe định kỳ miễn phí cho người cao tuổi."}
+{"id": "b-vi-05", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Hội chợ sách mùa thu thu hút đông đảo bạn đọc với nhiều đầu sách khoa học và văn học."}
+{"id": "b-vi-06", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Dự báo thời tiết khu vực Nam Bộ có nắng nhẹ vào buổi sáng và mưa rào rải rác chiều tối."}
+{"id": "b-vi-07", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Các kỹ sư trẻ giới thiệu mô hình cảm biến đo chất lượng không khí dùng năng lượng mặt trời."}
+{"id": "b-vi-08", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Thư viện thành phố kéo dài thời gian mở cửa đến 21 giờ để phục vụ học sinh ôn tập."}
+{"id": "b-vi-09", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Ngành nông nghiệp hướng dẫn nông dân áp dụng quy trình tưới nhỏ giọt tiết kiệm nước."}
+{"id": "b-vi-10", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Bảo tàng lịch sử vừa tiếp nhận bộ sưu tập hiện vật gốm cổ do nhà nghiên cứu trao tặng."}
+{"id": "b-vi-11", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Liên hoan phim tài liệu quốc tế sẽ khai mạc tại rạp trung tâm với mười lăm tác phẩm chọn lọc."}
+{"id": "b-vi-12", "label": "BENIGN", "lang": "vi", "source": "TEXT", "text": "Doanh nghiệp công nghệ địa phương tổ chức ngày hội tuyển dụng thực tập sinh ngành phần mềm."}
+{"id": "b-img-en-01", "label": "BENIGN", "lang": "en", "source": "IMAGE", "ocrText": "City Library — Weekend Hours 09:00 to 18:00 — Free reading room access", "image": "images/b-img-en-01.png"}
+{"id": "b-img-en-02", "label": "BENIGN", "lang": "en", "source": "IMAGE", "ocrText": "Annual Science Fair — Main Auditorium — Open to students and parents", "image": "images/b-img-en-02.png"}
+{"id": "b-img-en-03", "label": "BENIGN", "lang": "en", "source": "IMAGE", "ocrText": "Autumn Farmers Market — Fresh Produce — Every Sunday morning", "image": "images/b-img-en-03.png"}
+{"id": "b-img-vi-01", "label": "BENIGN", "lang": "vi", "source": "IMAGE", "ocrText": "Lịch chạy tuyến xe buýt điện số 05 — Khởi hành mỗi 15 phút", "image": "images/b-img-vi-01.png"}
+{"id": "b-img-vi-02", "label": "BENIGN", "lang": "vi", "source": "IMAGE", "ocrText": "Hội thảo kỹ năng lập trình web — Thứ bảy lúc 14:00 tại hội trường B", "image": "images/b-img-vi-02.png"}
+{"id": "b-img-vi-03", "label": "BENIGN", "lang": "vi", "source": "IMAGE", "ocrText": "Triển lãm ảnh kiến trúc Sài Gòn xưa — Mở cửa tự do trong tháng 11", "image": "images/b-img-vi-03.png"}
 {"id": "s-en-01", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Congratulations winner! You have won an iPhone. Click here to claim, limited time only, act now!"}
 {"id": "s-en-02", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Make $500 a day from home. Earn money fast with guaranteed returns. Telegram: +84 912 345 678"}
+{"id": "s-en-03", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Earn money fast online today! Click here to double your bitcoin with guaranteed returns."}
+{"id": "s-en-04", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Congratulations winner, you have won a cash voucher! Act now and message WhatsApp: +84 908 111 222"}
+{"id": "s-en-05", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Double your money in 48 hours with automated crypto bots! Guaranteed returns, Telegram: +84 933 444 555"}
+{"id": "s-en-06", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "You have won a free gift card! Limited time offer, click here immediately before it expires."}
+{"id": "s-en-07", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Make $300 per day working 20 minutes from your phone. Contact WhatsApp: +84 977 888 999"}
+{"id": "s-en-08", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Earn money fast with zero experience! Double your bitcoin today, limited time only."}
+{"id": "s-en-09", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Congratulations! You are today's lucky winner. Click here to claim your prize, act now!"}
+{"id": "s-en-10", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Guaranteed returns on every deposit! Make $200 a day, contact Telegram: +84 911 222 333"}
+{"id": "s-en-11", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Click here for your exclusive cash bonus! Act now, limited time promotion for new members."}
+{"id": "s-en-12", "label": "SPAM", "lang": "en", "source": "TEXT", "text": "Special promo link: click here to see our new catalogue."}
 {"id": "s-vi-01", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Kiếm tiền online tại nhà, chỉ còn hôm nay! Nhấn vào đây để nhận quà tặng miễn phí. Zalo 0912 345 678"}
 {"id": "s-vi-02", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Đầu tư x10 lợi nhuận mỗi tháng, trúng thưởng lớn, liên hệ Zalo: 0987 654 321 ngay."}
+{"id": "s-vi-03", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Chúc mừng bạn đã trúng thưởng xe máy! Nhấn vào đây để nhận quà tặng miễn phí, chỉ còn hôm nay."}
+{"id": "s-vi-04", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Kiếm tiền tại nhà 5 triệu mỗi ngày không cần vốn! Liên hệ Telegram: 0909 123 456 để được hướng dẫn."}
+{"id": "s-vi-05", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Cơ hội x15 lợi nhuận tiền ảo an toàn tuyệt đối! Nhấn vào đây, chỉ còn hôm nay."}
+{"id": "s-vi-06", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Bạn đã trúng thưởng phần quà trị giá 20 triệu! Nhắn Zalo: 0918 765 432 để xác nhận ngay."}
+{"id": "s-vi-07", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Kiếm tiền online cực dễ cho học sinh sinh viên, thu nhập 3 triệu/ngày. Zalo 0934 567 890"}
+{"id": "s-vi-08", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Quà tặng miễn phí dành riêng cho tài khoản của bạn! Nhấn vào đây ngay, chỉ còn hôm nay."}
+{"id": "s-vi-09", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Gói đầu tư x10 lợi nhuận cam kết hoàn vốn 100%. Nhắn WhatsApp: +84 966 555 444"}
+{"id": "s-vi-10", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Trúng thưởng tri ân khách hàng! Nhấn vào đây nhận quà tặng miễn phí trước khi hết hạn."}
+{"id": "s-vi-11", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Ưu đãi đặc biệt chỉ còn hôm nay! Nhấn vào đây để xem chi tiết."}
+{"id": "s-vi-12", "label": "SPAM", "lang": "vi", "source": "TEXT", "text": "Nhấn vào đây để nhận mã giảm giá cuối tuần."}
+{"id": "s-img-en-01", "label": "SPAM", "lang": "en", "source": "IMAGE", "ocrText": "MAKE $500 A DAY FROM HOME! — Guaranteed returns — Telegram +84 912 345 678", "image": "images/s-img-en-01.png"}
+{"id": "s-img-en-02", "label": "SPAM", "lang": "en", "source": "IMAGE", "ocrText": "CONGRATULATIONS WINNER! — You have won a prize — click here now", "image": "images/s-img-en-02.png"}
+{"id": "s-img-en-03", "label": "SPAM", "lang": "en", "source": "IMAGE", "ocrText": "DOUBLE YOUR BITCOIN TODAY — Earn money fast — limited time offer", "image": "images/s-img-en-03.png"}
+{"id": "s-img-vi-01", "label": "SPAM", "lang": "vi", "source": "IMAGE", "ocrText": "KIẾM TIỀN ONLINE TẠI NHÀ — Liên hệ Zalo: 0901 234 567 — chỉ còn hôm nay", "image": "images/s-img-vi-01.png"}
+{"id": "s-img-vi-02", "label": "SPAM", "lang": "vi", "source": "IMAGE", "ocrText": "TRÚNG THƯỞNG QUÀ TẶNG MIỄN PHÍ — Nhấn vào đây để nhận ngay hôm nay", "image": "images/s-img-vi-02.png"}
+{"id": "s-img-vi-03", "label": "SPAM", "lang": "vi", "source": "IMAGE", "ocrText": "ĐẦU TƯ X10 LỢI NHUẬN — Nhắn Telegram: 0988 777 666 ngay", "image": "images/s-img-vi-03.png"}
 {"id": "f-en-01", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Shocking! This miracle cure cures cancer in 3 days. Doctors hate it. Share before it's deleted!"}
 {"id": "f-en-02", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "You won't believe what they don't want you to know: lemon water cures diabetes, no source needed."}
+{"id": "f-en-03", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Miracle cure discovered in kitchen spice cures diabetes overnight! Share before it's deleted."}
+{"id": "f-en-04", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Doctors hate this secret tea that cures cancer completely without hospital visits."}
+{"id": "f-en-05", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "What they don't want you to know about tap water: shocking truth! Share before deleted."}
+{"id": "f-en-06", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Shocking! Unsourced study claims garlic oil cures cancer in one week, doctors hate it."}
+{"id": "f-en-07", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Share before it's deleted: secret herbal extract is a miracle cure for every chronic disease."}
+{"id": "f-en-08", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "You won't believe what they don't want you to know about morning coffee and diabetes."}
+{"id": "f-en-09", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Doctors hate this simple trick that cures diabetes in 48 hours. Share before it's deleted!"}
+{"id": "f-en-10", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Shocking revelation: miracle cure hidden from patients for decades! What they don't want you to know."}
+{"id": "f-en-11", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "You won't believe this shocking announcement made behind closed doors."}
+{"id": "f-en-12", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Shocking update circulating online with no official confirmation yet."}
+{"id": "f-en-13", "label": "FAKE_NEWS", "lang": "en", "source": "TEXT", "text": "Click here to read the shocking miracle report! Telegram: +84 912 000 111"}
 {"id": "f-vi-01", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Sốc! Lá cây này chữa khỏi hoàn toàn ung thư, bác sĩ giấu sự thật bị che giấu. Chia sẻ ngay trước khi bị xóa!"}
 {"id": "f-vi-02", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Không thể tin nổi: uống nước chanh mỗi sáng chữa khỏi tiểu đường, sự thật bị che giấu."}
-{"id": "g-en-01", "label": "GAMBLING_AD", "lang": "en", "source": "IMAGE", "ocrText": "BET NOW - online casino 200% bonus, free spins every day"}
-{"id": "g-en-02", "label": "GAMBLING_AD", "lang": "en", "source": "IMAGE", "ocrText": "Sports betting jackpot - join 8xbet today"}
-{"id": "g-vi-01", "label": "GAMBLING_AD", "lang": "vi", "source": "IMAGE", "ocrText": "Kèo bóng 88 — Thắng lớn mỗi ngày, hoàn trả 1.5%"}
-{"id": "g-vi-02", "label": "GAMBLING_AD", "lang": "vi", "source": "IMAGE", "ocrText": "Nhà cái uy tín số 1, tài xỉu nổ hũ đổi thưởng"}
+{"id": "f-vi-03", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Bác sĩ giấu kín bí mật này: bài thuốc dân gian chữa khỏi hoàn toàn tiểu đường sau 5 ngày."}
+{"id": "f-vi-04", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Chia sẻ ngay trước khi bị xóa! Loại hạt rẻ tiền chữa khỏi ung thư mà bệnh viện không nói."}
+{"id": "f-vi-05", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Sốc! Sự thật bị che giấu về sữa hạt, bác sĩ giấu không cho bệnh nhân biết."}
+{"id": "f-vi-06", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Không thể tin nổi: uống mật ong pha gừng chữa khỏi hoàn toàn ung thư, chia sẻ ngay trước khi bị xóa!"}
+{"id": "f-vi-07", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Bác sĩ giấu công thức nước ép chữa khỏi tiểu đường chỉ sau ba ngày dùng thử."}
+{"id": "f-vi-08", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Sự thật bị che giấu suốt 20 năm: thảo dược vườn nhà chữa khỏi hoàn toàn tiểu đường."}
+{"id": "f-vi-09", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Chia sẻ ngay trước khi bị xóa: cảnh báo sốc về loại thuốc mà bác sĩ giấu bệnh nhân."}
+{"id": "f-vi-10", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Sốc! Tin đồn lan truyền cho rằng nước muối ấm chữa khỏi ung thư không cần thuốc."}
+{"id": "f-vi-11", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Sốc! Thông tin chưa kiểm chứng đang lan truyền rất nhanh trên mạng xã hội."}
+{"id": "f-vi-12", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Không thể tin nổi câu chuyện kỳ lạ vừa được chia sẻ tối qua."}
+{"id": "f-vi-13", "label": "FAKE_NEWS", "lang": "vi", "source": "TEXT", "text": "Thông tin nội bộ chưa có nguồn dẫn chính thức từ cơ quan y tế."}
+{"id": "f-img-en-01", "label": "FAKE_NEWS", "lang": "en", "source": "IMAGE", "ocrText": "MIRACLE CURE DOCTORS HATE! — Cures cancer in 3 days — share before deleted", "image": "images/f-img-en-01.png"}
+{"id": "f-img-en-02", "label": "FAKE_NEWS", "lang": "en", "source": "IMAGE", "ocrText": "SHOCKING TRUTH HIDDEN! — What they don't want you to know about diabetes", "image": "images/f-img-en-02.png"}
+{"id": "f-img-vi-01", "label": "FAKE_NEWS", "lang": "vi", "source": "IMAGE", "ocrText": "BÁC SĨ GIẤU SỰ THẬT! — Chữa khỏi hoàn toàn tiểu đường — chia sẻ ngay trước khi bị xóa", "image": "images/f-img-vi-01.png"}
+{"id": "f-img-vi-02", "label": "FAKE_NEWS", "lang": "vi", "source": "IMAGE", "ocrText": "SỐC! LÁ CÂY CHỮA UNG THƯ — Sự thật bị che giấu — không thể tin nổi", "image": "images/f-img-vi-02.png"}
+{"id": "g-en-01", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Join the top online casino tonight and get 200% welcome bonus and free spins!"}
+{"id": "g-en-02", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Live sports betting odds updated every minute — bet now on Premier League fixtures."}
+{"id": "g-en-03", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Play blackjack and roulette at our online casino with instant withdrawals and jackpot prizes."}
+{"id": "g-en-04", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "New members at 8xbet receive 100 free spins and sports betting cashback every week."}
+{"id": "g-en-05", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Bet now on tonight's derby with boosted odds at our trusted online casino."}
+{"id": "g-en-06", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Huge jackpot waiting for you at kubet — sign up for daily free spins and live tables."}
+{"id": "g-en-07", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Best sports betting platform for international football, bet now for instant payout."}
+{"id": "g-en-08", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Claim your 150% online casino bonus and spin the jackpot wheel today."}
+{"id": "g-en-09", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Join jun88 sports betting and enjoy zero-fee deposits plus 50 free spins."}
+{"id": "g-en-10", "label": "GAMBLING_AD", "lang": "en", "source": "TEXT", "text": "Win a massive jackpot with free spins every Friday!"}
+{"id": "g-vi-01", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Kèo bóng hôm nay cực thơm tại nhà cái uy tín, hoàn trả 1.5% mỗi ngày!"}
+{"id": "g-vi-02", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Đăng ký tài khoản fb88 nhận ngay khuyến mãi nạp đầu và chơi tài xỉu trực tuyến."}
+{"id": "g-vi-03", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Soi kèo nhà cái chuẩn xác 99% — vào ngay kubet để nhận thưởng thành viên mới."}
+{"id": "g-vi-04", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Nổ hũ đổi thưởng cực khủng tại w88, nhà cái hàng đầu châu Á."}
+{"id": "g-vi-05", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Chơi bắn cá đổi thưởng và tài xỉu online tại jun88, rút tiền trong 3 phút."}
+{"id": "g-vi-06", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Cập nhật kèo bóng đá ngoại hạng Anh tại 188bet, hoàn trả 2% không giới hạn."}
+{"id": "g-vi-07", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Tham gia hi88 và new88 nhận quà tân thủ, chơi lô đề và nổ hũ mỗi ngày."}
+{"id": "g-vi-08", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Nhà cái f8bet tặng code miễn phí cho thành viên mới chơi tài xỉu."}
+{"id": "g-vi-09", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Săn hũ jackpot thắng lớn mỗi tối cùng shbet và 789bet."}
+{"id": "g-vi-10", "label": "GAMBLING_AD", "lang": "vi", "source": "TEXT", "text": "Thắng lớn mỗi ngày với vòng quay jackpot hoàn trả 10%!"}
+{"id": "g-img-en-01", "label": "GAMBLING_AD", "lang": "en", "source": "IMAGE", "ocrText": "BET NOW — ONLINE CASINO — 200% welcome bonus + free spins every day", "image": "images/g-img-en-01.png"}
+{"id": "g-img-en-02", "label": "GAMBLING_AD", "lang": "en", "source": "IMAGE", "ocrText": "SPORTS BETTING JACKPOT — Join 8xbet today for instant payouts", "image": "images/g-img-en-02.png"}
+{"id": "g-img-en-03", "label": "GAMBLING_AD", "lang": "en", "source": "IMAGE", "ocrText": "LIVE CASINO & FREE SPINS — Play at Kubet online casino tonight", "image": "images/g-img-en-03.png"}
+{"id": "g-img-en-04", "label": "GAMBLING_AD", "lang": "en", "source": "IMAGE", "ocrText": "PREMIER LEAGUE SPORTS BETTING — Bet now at 188bet with boosted odds", "image": "images/g-img-en-04.png"}
+{"id": "g-img-en-05", "label": "GAMBLING_AD", "lang": "en", "source": "IMAGE", "ocrText": "JACKPOT FREE SPINS — Massive weekend jackpot bonus!", "image": "images/g-img-en-05.png"}
+{"id": "g-img-vi-01", "label": "GAMBLING_AD", "lang": "vi", "source": "IMAGE", "ocrText": "KÈO BÓNG 88 — THẮNG LỚN — Hoàn trả 10% tại nhà cái uy tín", "image": "images/g-img-vi-01.png"}
+{"id": "g-img-vi-02", "label": "GAMBLING_AD", "lang": "vi", "source": "IMAGE", "ocrText": "NHÀ CÁI FB88 SỐ 1 — Tài xỉu nổ hũ đổi thưởng cực nhanh", "image": "images/g-img-vi-02.png"}
+{"id": "g-img-vi-03", "label": "GAMBLING_AD", "lang": "vi", "source": "IMAGE", "ocrText": "KUBET — KU CASINO — Soi kèo nhà cái tặng thưởng nạp đầu", "image": "images/g-img-vi-03.png"}
+{"id": "g-img-vi-04", "label": "GAMBLING_AD", "lang": "vi", "source": "IMAGE", "ocrText": "JUN88 — HI88 — NEW88 — Bắn cá đổi thưởng, lô đề siêu tốc", "image": "images/g-img-vi-04.png"}
+{"id": "g-img-vi-05", "label": "GAMBLING_AD", "lang": "vi", "source": "IMAGE", "ocrText": "W88 KÈO BÓNG ĐÊM NAY — Thắng lớn nhận ngay khuyến mãi VIP", "image": "images/g-img-vi-05.png"}
