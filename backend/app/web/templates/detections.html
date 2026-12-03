@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Detections — Browsie Trust Console{% endblock %}
+{% block eyebrow %}TRAFFIC{% endblock %}
+{% block heading %}Detection log{% endblock %}
+{% block subtitle %}Latest 200 analysed payloads. No page text, image bytes or full URLs are stored.{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  {% for lbl, name in [('ALL','All'),('BENIGN','No issues'),('SPAM','Spam'),('FAKE_NEWS','Possible fake news'),('GAMBLING_AD','Gambling ad'),('UNKNOWN','Unverified')] %}
+  <a class="tab {% if label_filter == lbl %}active{% endif %}" href="/admin/detections?label={{ lbl }}">{{ name }}</a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Recent events</h2>
+    <span class="muted">{{ detections|length }} rows</span>
+  </div>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>When</th><th>Source</th><th>Verdict</th><th>Confidence</th><th>LLM</th><th>Cache</th><th>Latency</th><th>Model</th><th>Site hash</th></tr>
+    </thead>
+    <tbody>
+      {% for d in detections %}
+      <tr>
+        <td>#{{ d.id }}</td>
+        <td class="muted">{{ d.timestamp|fmt_time }}</td>
+        <td><code>{{ d.source_type.value }}</code></td>
+        <td><span class="pill pill-{{ d.label.value }}">{{ d.label.value }}</span></td>
+        <td>{{ (d.confidence * 100)|round|int }}%</td>
+        <td>{{ 'Yes' if d.llm_called else 'No' }}</td>
+        <td>{{ 'Hit' if d.cache_hit else '—' }}</td>
+        <td>{{ d.latency_ms|round(1) }} ms</td>
+        <td><code>{{ d.model_version }}</code></td>
+        <td><code>{{ d.site_hash[:12] or '—' }}</code></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" class="muted">No detection records found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

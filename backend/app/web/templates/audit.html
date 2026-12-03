@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Audit trail — Browsie Trust Console{% endblock %}
+{% block eyebrow %}ACCOUNTABILITY{% endblock %}
+{% block heading %}Audit trail{% endblock %}
+{% block subtitle %}Append-only record of sign-ins and every configuration change. Entries cannot be edited or deleted from the console.{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-head">
+    <h2>Recent events</h2>
+    <span class="muted">{{ events|length }} shown</span>
+  </div>
+  <table>
+    <thead>
+      <tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th><th>Source IP</th></tr>
+    </thead>
+    <tbody>
+      {% for ev in events %}
+      <tr>
+        <td class="muted">{{ ev.created_at|fmt_time }}</td>
+        <td><strong>{{ ev.actor }}</strong></td>
+        <td><code>{{ ev.action }}</code></td>
+        <td><code>{{ ev.target }}</code></td>
+        <td>{{ ev.detail or '—' }}</td>
+        <td class="muted"><code>{{ ev.ip or '—' }}</code></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">No audit events recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

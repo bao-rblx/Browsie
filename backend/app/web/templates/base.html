@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Browsie Trust Console{% endblock %}</title>
+  <link rel="stylesheet" href="/admin/static/console.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="rail">
+      <div class="brand">
+        <div class="brand-mark">B</div>
+        <div>
+          <div class="brand-name">Browsie</div>
+          <div class="brand-sub">TRUST CONSOLE</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Console navigation">
+        <a href="/admin" class="{% if active_nav == 'overview' %}active{% endif %}">Overview</a>
+        <a href="/admin/rules" class="{% if active_nav == 'rules' %}active{% endif %}">Detection rules</a>
+        <a href="/admin/allowlist" class="{% if active_nav == 'allowlist' %}active{% endif %}">Global allowlist</a>
+        <a href="/admin/feedback" class="{% if active_nav == 'feedback' %}active{% endif %}">
+          <span>Feedback</span>
+          {% if open_feedback_count %}<span class="nav-badge">{{ open_feedback_count }}</span>{% endif %}
+        </a>
+        <a href="/admin/detections" class="{% if active_nav == 'detections' %}active{% endif %}">Detections</a>
+        <a href="/admin/accounts" class="{% if active_nav == 'accounts' %}active{% endif %}">Accounts</a>
+        <a href="/admin/audit" class="{% if active_nav == 'audit' %}active{% endif %}">Audit trail</a>
+        <a href="/admin/system" class="{% if active_nav == 'system' %}active{% endif %}">System</a>
+      </nav>
+      <div class="rail-foot">
+        <div>Ruleset</div>
+        <strong>{{ ruleset_version }}</strong>
+        <div style="margin-top:6px;">v1.0.0 · local build</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">{% block eyebrow %}OPERATIONS{% endblock %}</div>
+          <h1>{% block heading %}{% endblock %}</h1>
+          <p class="subtitle">{% block subtitle %}{% endblock %}</p>
+        </div>
+        <div class="userbox">
+          <div class="userbox-meta">
+            <strong>{{ user.display_name }}</strong>
+            <span>{{ user.role.value }}</span>
+          </div>
+          <form method="post" action="/admin/logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn" type="submit">Sign out</button>
+          </form>
+        </div>
+      </header>
+
+      {% if flash %}
+      <div class="flash {{ flash_kind }}" role="status">{{ flash }}</div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+
+      <footer class="foot">
+        Browsie · Multimodal spam detection · Van Lang University · Data shown excludes page text and full URLs.
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

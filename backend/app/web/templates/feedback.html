@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Feedback — Browsie Trust Console{% endblock %}
+{% block eyebrow %}QUALITY{% endblock %}
+{% block heading %}Correction queue{% endblock %}
+{% block subtitle %}Users can flag a verdict they believe is wrong. Each report is reviewed once and then closed.{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  {% for st, name in [('OPEN','Open'),('REVIEWED','Reviewed'),('DISMISSED','Dismissed'),('ALL','All')] %}
+  <a class="tab {% if status_filter == st %}active{% endif %}" href="/admin/feedback?status={{ st }}">{{ name }}</a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>{{ status_filter|title }} reports</h2>
+    <span class="muted">{{ items|length }} shown</span>
+  </div>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Detection</th><th>Detected</th><th>User says</th><th>Note</th><th>Received</th><th>State</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for f in items %}
+      <tr>
+        <td>#{{ f.id }}</td>
+        <td><a href="/admin/detections">#{{ f.detection_id }}</a></td>
+        <td><span class="pill pill-{{ f.reported_label.value }}">{{ f.reported_label.value }}</span></td>
+        <td><span class="pill pill-{{ f.suggested_label.value }}">{{ f.suggested_label.value }}</span></td>
+        <td>{{ f.note or '—' }}</td>
+        <td class="muted">{{ f.created_at|ago }}</td>
+        <td><span class="pill">{{ f.status.value }}</span></td>
+        <td class="actions-cell">
+          {% if user.can_write() and f.status.value == 'OPEN' %}
+          <form method="post" action="/admin/feedback/{{ f.id }}/review">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="REVIEWED">
+            <button class="btn btn-sm btn-primary" type="submit">Mark reviewed</button>
+          </form>
+          <form method="post" action="/admin/feedback/{{ f.id }}/review">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="status" value="DISMISSED">
+            <button class="btn btn-sm" type="submit">Dismiss</button>
+          </form>
+          {% else %}
+          <span class="muted">{{ 'Closed' if f.status.value != 'OPEN' else 'Read-only' }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="muted">No reports match this filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

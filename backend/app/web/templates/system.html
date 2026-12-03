@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}System status — Browsie Trust Console{% endblock %}
+{% block eyebrow %}RUNTIME{% endblock %}
+{% block heading %}System status{% endblock %}
+{% block subtitle %}Values here are safe to show: no key, token or connection string secret is rendered.{% endblock %}
+
+{% block content %}
+<section class="kpis">
+  <div class="kpi kpi--ok">
+    <div class="kpi-label">Database</div>
+    <div class="kpi-val" style="font-size:22px;">{{ 'Connected' if db_health.status == 'connected' else 'Error' }}</div>
+    <div class="kpi-sub">{{ db_health.dialect }} · pool {{ db_health.get('pool_size', 1) }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Model</div>
+    <div class="kpi-val" style="font-size:22px;">{{ model_name }}</div>
+    <div class="kpi-sub">Server-side key, never shipped to the browser</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Active rules</div>
+    <div class="kpi-val" style="font-size:22px;">{{ active_rules }}</div>
+    <div class="kpi-sub">ruleset {{ ruleset_version }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Cached verdicts</div>
+    <div class="kpi-val" style="font-size:22px;">{{ cache_size }}</div>
+    <div class="kpi-sub">text {{ text_ttl_min }} min · image {{ image_ttl_min }} min</div>
+  </div>
+</section>
+
+<section class="grid-even">
+  <div class="card">
+    <div class="card-head"><h2>Configuration</h2></div>
+    <table>
+      <tr><td class="muted">Gemini model</td><td><code>{{ cfg.gemini_model }}</code></td></tr>
+      <tr><td class="muted">LLM provider</td><td><code>{{ cfg.llm_provider }}</code></td></tr>
+      <tr><td class="muted">Database</td><td><code>{{ safe_db }}</code></td></tr>
+      <tr><td class="muted">API token required</td><td><code>{{ api_token_required }}</code></td></tr>
+      <tr><td class="muted">Rate limit / min</td><td><code>{{ cfg.rate_limit_per_min }}</code></td></tr>
+      <tr><td class="muted">Max text chars</td><td><code>{{ cfg.max_text_chars }}</code></td></tr>
+      <tr><td class="muted">Max image bytes</td><td><code>{{ cfg.max_image_bytes }}</code></td></tr>
+      <tr><td class="muted">Session TTL (s)</td><td><code>{{ cfg.session_ttl_seconds }}</code></td></tr>
+      <tr><td class="muted">Cookie secure</td><td><code>{{ cfg.cookie_secure }}</code></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Failure behaviour</h2></div>
+    <div class="form-stack">
+      <div>
+        <strong>Model unreachable</strong>
+        <p class="muted" style="margin:4px 0 0;">
+          The verdict becomes <span class="pill pill-UNKNOWN">Unverified</span> with a retry hint. It is never
+          reported as safe (BR-08). A hard gambling match still flags.
+        </p>
+      </div>
+      <div>
+        <strong>Database unreachable</strong>
+        <p class="muted" style="margin:4px 0 0;">
+          Detection continues; the write is skipped and logged. <code>/health</code> reports degraded so a monitor
+          can alert.
+        </p>
+      </div>
+      <div>
+        <strong>Session expired</strong>
+        <p class="muted" style="margin:4px 0 0;">
+          The console redirects to the sign-in page and the expired session row is removed.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
