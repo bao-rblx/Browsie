@@ -152,6 +152,19 @@
       closePopover();
     });
     row.append(dismiss, allow);
+    if (verdict.detectionId) {
+      const report = button(T("common.report"), async () => {
+        const res = await chrome.runtime.sendMessage({
+          type: "reportFeedback",
+          detectionId: verdict.detectionId,
+          suggestedLabel: "BENIGN",
+          note: "Reported from page warning",
+        });
+        toast(res?.error ? T("fb.failed", { error: res.error }) : T("fb.sent"), !!res?.error);
+        closePopover();
+      });
+      row.append(report);
+    }
     pop.append(title, why, row);
     document.body.append(pop);
     const r = anchor.getBoundingClientRect();
@@ -252,6 +265,17 @@
     const row = document.createElement("div");
     row.className = "browsie-popover__actions";
     row.append(button(T("cs.showImage"), () => dismiss_(itemId)));
+    if (verdict.detectionId) {
+      row.append(button(T("cs.reportWrong"), async () => {
+        const res = await chrome.runtime.sendMessage({
+          type: "reportFeedback",
+          detectionId: verdict.detectionId,
+          suggestedLabel: "BENIGN",
+          note: "Reported from image overlay",
+        });
+        toast(res?.error ? T("fb.failed", { error: res.error }) : T("fb.sent"), !!res?.error);
+      }));
+    }
     box.append(title, why, row);
   }
 
