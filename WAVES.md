@@ -1,80 +1,86 @@
-# Delivery waves
+# Delivery Plan — 5 Waves & 3-Member Package Split
 
-Each wave matches a row of the work plan (proposal Table 1) and ends with a release tag.
-Each person works on their own branch and opens a PR to `main`; another member reviews it.
-Push in small commits over the week, not one dump at the end.
+Every wave corresponds to a milestone in the project lifecycle and ends with a PR review and release tag (`v0.1`, `v0.2`, `v1.0`). Each member works on a feature branch under their own Git account, opens a PR to `main`, and gets a review from a teammate.
 
-Owners: **Bảo** (lead / Gemini / rules), **Minh** (frontend), **Đức** (backend / OCR / testing).
-
----
-
-## Wave 0 — Scaffold · tag `v0.0-resubmission` · Bảo
-
-- `README.md`, `WAVES.md`, `.gitignore`, `backend/.env.example`
-- Empty folder structure, revised proposal
-- Everyone: clone, create venv, `npm install`, confirm it runs
-
-## Wave 1 — Backend core · tag `v0.1-backend` · Đức + Bảo
-
-| Who | Files | Done when |
-|---|---|---|
-| Bảo | `backend/app/domain/models.py`, `default_rules.py` | Domain classes + seed VI/EN rules |
-| Bảo | `backend/app/domain/engine.py`, `cache.py` | BR-01..BR-08 implemented |
-| Bảo | `backend/tests/test_business_rules.py` | `pytest` — 22 BR tests pass |
-| Đức | `backend/app/config.py`, `db.py` | SQLite tables `rules`, `detection_logs`, `evaluation_results` |
-| Đức | `backend/app/main.py`, `llm.py` (MockLLM only first) | `/health`, `/config`, `/analyze-text`, `/analyze-image` |
-| Đức | `backend/tests/conftest.py`, `test_api.py`, `requirements.txt`, `pytest.ini` | All 31 tests pass |
-
-Suggested order: Bảo pushes `models.py` first (day 1–2) — Đức's `db.py` imports it.
-
-## Wave 2 — Extension · tag `v0.2-frontend` · Minh (Bảo reviews)
-
-| Who | Files | Done when |
-|---|---|---|
-| Minh | `extension/manifest.json`, `scripts/icons.mjs`, `icons/` | Loads in Developer mode |
-| Minh | `extension/lib/rules.js`, `policy.js`, `default-rules.js`, `storage.js`, `api.js` | `npm test` passes |
-| Minh | `extension/content/content.js`, `content.css` | Text extraction, highlight, image blur overlay (F-01, F-05) |
-| Minh | `extension/background.js` | Context menu, badge, calls backend (F-06) |
-| Minh | `extension/popup/*`, `options/*`, `consent/*`, `shared/ui.css` | Settings, allowlist, history (F-07, UC3–UC5) |
-| Đức | `extension/offscreen/*`, `scripts/vendor.mjs`, `package.json` | Tesseract.js OCR in Offscreen Document (F-03) |
-| Đức | `extension/tests/policy.test.js` | JS/Python rule parity test |
-
-Suggested order: `lib/` → `background.js` → `content/` → popup/options/consent. OCR can go in parallel.
-
-## Wave 3 — End-to-end with Gemini · tag `v0.3-e2e` · Bảo (Đức supports)
-
-- Bảo: `GeminiClient` in `backend/app/llm.py`, prompt tuning (`PROMPT_VERSION`), test with a real key
-- Bảo: check BR-04/BR-05 with real Gemini outputs; adjust `llmThreshold` if needed
-- Đức: set `BROWSIE_API_TOKEN`, check rate limit, CORS with the real extension ID, backend-down (BR-08)
-- Minh: manual test of Appendix B scenarios 1–7 in the browser, fix UI bugs
-- Done when: flagged text/image → Gemini → Verdict → highlight/blur works on real pages
-
-## Wave 4 — Evaluation · tag `v0.4-eval` · Minh + Đức (Bảo analyses)
-
-- Minh + Đức: grow `eval/dataset/` to ≥120 samples (30/class, ~50% VI), image samples in `eval/dataset/images/`
-- Two members label independently; Bảo resolves disagreements; record agreement
-- Đức: `eval/run_eval.py` with the real key at LOW/MEDIUM/HIGH; save `--json` reports
-- Bảo: confusion matrix, ablation (Rule vs LLM vs Hybrid), tune rules/thresholds, write the eval chapter
-- Done when: macro P ≥ 85%, R ≥ 80%, FPR ≤ 10%, latency within NFRs (or analysis of why not)
-
-## Wave 5 — Polish & report · tag `v1.0` · everyone
-
-- Minh: UI polish, screenshots, user guide, Chrome Web Store zip
-- Đức: backend deployment notes, final test run, clean logs
-- Bảo: final report, slides, demo script
+- **Lưu Gia Bảo (`2474802010028` — 40%)**: Architecture, domain engine (`BR-01…BR-08`), services, Trust Console, evaluation harness, documentation
+- **Trần Quang Minh (`2474802010241` — 33%)**: Content script & visual interventions, popup, options, consent, VI/EN i18n, accessibility
+- **Nguyễn Trung Đức (`2474802010092` — 27%)**: Public/admin HTTP surface, 9-table DB & pooling, offscreen OCR host, Docker, CI, test infrastructure
 
 ---
 
-### Git commands per member
+## Wave 1 — Foundation, Domain Core & Database (`v0.1`)
+
+| Member | Branch | Package / Files Owned | Verification |
+|---|---|---|---|
+| **Bảo** | `wave1/domain-core` | `backend/app/domain/models.py`, `default_rules.py`, `engine.py`, `cache.py`, `messages.py`, `exceptions.py`, `backend/tests/test_business_rules.py` | `pytest tests/test_business_rules.py` (26 passed) |
+| **Đức** | `wave1/db-and-infra` | `backend/app/config.py`, `backend/app/db.py`, `backend/requirements.txt`, `backend/pyproject.toml`, `backend/.env.example`, `backend/tests/conftest.py`, `backend/tests/test_health_and_pool.py` | `pytest tests/test_health_and_pool.py` (3 passed) |
+| **Minh** | `wave1/extension-lib` | `extension/manifest.json`, `extension/package.json`, `extension/eslint.config.js`, `extension/lib/rules.js`, `default-rules.js`, `policy.js`, `storage.js`, `i18n.js`, `extension/scripts/icons.mjs`, `icons/*` | `npm test` (core policy & parity tests pass) |
+
+Tag after Wave 1 merges: `v0.1`
+
+---
+
+## Wave 2 — Extension Runtime, OCR & Public API (`v0.2`)
+
+| Member | Branch | Package / Files Owned | Verification |
+|---|---|---|---|
+| **Minh** | `wave2/extension-ui` | `extension/content/content.js`, `content.css`, `extension/popup/*`, `extension/options/*`, `extension/consent/*`, `extension/shared/ui.css`, `extension/dev/*` | Preview via `node dev/serve.mjs` + manual DOM checks |
+| **Đức** | `wave2/ocr-and-api` | `extension/offscreen/*`, `extension/scripts/vendor.mjs`, `extension/background.js`, `extension/lib/api.js`, `backend/app/llm.py`, `backend/app/api/public.py`, `backend/tests/test_api.py` | `pytest tests/test_api.py` (14 passed) + `npm run lint` |
+| **Bảo** | `wave2/detection-service` | `backend/app/services/detection_service.py`, `backend/app/state.py`, `backend/app/main.py` | `GET /health`, `GET /config`, `/analyze-text`, `/analyze-image` pass |
+
+Tag after Wave 2 merges: `v0.2`
+
+---
+
+## Wave 3 — Security, RBAC, Admin Console & Feedback Loop
+
+| Member | Branch | Package / Files Owned | Verification |
+|---|---|---|---|
+| **Bảo** | `wave3/services-and-console` | `backend/app/domain/security.py`, `backend/app/services/auth_service.py`, `admin_service.py`, `backend/app/web/console.py`, `backend/app/web/templates/*`, `backend/app/web/static/console.css`, `backend/tests/test_admin_service.py`, `test_console.py` | `pytest tests/test_admin_service.py tests/test_console.py` (21 passed) |
+| **Đức** | `wave3/admin-api-and-security` | `backend/app/api/admin.py`, `backend/tests/test_security.py`, `backend/tests/test_auth_rbac.py` | `pytest tests/test_security.py tests/test_auth_rbac.py` (16 passed) |
+| **Minh** | `wave3/feedback-and-allowlist` | Update `popup/popup.js`, `popup.css`, `options/options.html`, `options.js`, `options.css`, `content/content.js`, `lib/i18n.js`, `lib/policy.js`, `dev/chrome-stub.js`, `extension/tests/policy.test.js`, `rules_extended.test.js` | `npm test` (13 passed) |
+
+---
+
+## Wave 4 — Evaluation Dataset, Containers & CI
+
+| Member | Branch | Package / Files Owned | Verification |
+|---|---|---|---|
+| **Minh** | `wave4/eval-dataset` | `eval/dataset/build_dataset.py`, `eval/dataset/seed.jsonl`, `eval/dataset/images/*.png` (120 balanced samples, 26 PNGs) | Dataset counts verified: 30/class, 60 EN / 60 VI |
+| **Đức** | `wave4/docker-and-ci` | `Dockerfile`, `compose.yaml`, `.dockerignore`, `.gitattributes`, `.github/workflows/ci.yml` | `ruff check`, `pytest`, `npm test`, Docker build check pass |
+| **Bảo** | `wave4/eval-analysis` | `eval/run_eval.py`, `eval/report_low.json`, `eval/report_medium.json`, `eval/report_high.json`, `docs/tools/seed_demo.py` | `eval/run_eval.py` passes macro P/R/FPR targets at MEDIUM/HIGH |
+
+---
+
+## Wave 5 — Documentation, Final Verification & Release (`v1.0`)
+
+| Member | Branch | Package / Files Owned | Verification |
+|---|---|---|---|
+| **Bảo** | `wave5/docs-and-report` | `README.md`, `WAVES.md`, `docs/RUN_GUIDE.md`, `docs/WEEK7_SELF_CHECK.md` | Fresh-clone walkthrough matches `RUN_GUIDE.md` |
+| **Đức** | `wave5/test-log-and-release` | `docs/TEST_CASES.md` (`TC-01…TC-43`, `D-01…D-09`), full regression check | `ruff check` (0 errors), `pytest -q` (80 passed), `npm test` (13 passed) |
+| **Minh** | `wave5/ui-final-polish` | Extension version bump (`manifest.json` 1.0.0), UI polish & accessibility check across popup/options/consent/content | All 4 extension surfaces verified |
+
+Tag after Wave 5 merges: `v1.0`
+
+---
+
+## Standard Git Workflow per Wave
 
 ```bash
 git checkout main && git pull
-git checkout -b wave1/backend-api          # one branch per task
-# ...work, commit often...
-git add backend/app/main.py backend/tests/test_api.py
-git commit -m "Add analyze-text and analyze-image endpoints"
-git push -u origin wave1/backend-api
-gh pr create --base main                   # teammate reviews, then merge
+git checkout -b waveX/<your-task>
+# stage only the files in your assigned package:
+git add <your-files>
+git commit -m "<imperative summary of change>"
+git push -u origin waveX/<your-task>
+gh pr create --base main
+# teammate reviews and merges via GitHub PR
 ```
 
-After a wave's PRs are merged, the lead tags it: `git tag v0.1-backend && git push origin v0.1-backend`.
+After Wave 1, Wave 2, and Wave 5 merge to `main`, the team leader tags the release:
+```bash
+git checkout main && git pull
+git tag v0.1 && git push origin v0.1   # after Wave 1
+git tag v0.2 && git push origin v0.2   # after Wave 2
+git tag v1.0 && git push origin v1.0   # after Wave 5
+```
