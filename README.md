@@ -1,55 +1,70 @@
 # Browsie — Multimodal AI Browser Extension for Text & Image Spam Detection
 
-Chrome (MV3) extension + FastAPI backend that flags spam, fake news and image-embedded gambling ads
-using a rule pre-filter, client-side OCR (Tesseract.js) and Google Gemini.
+Chrome (Manifest V3) extension + FastAPI backend and Trust Console that detects spam, fake news, and image-embedded gambling ads using a local rule pre-filter, on-device OCR (Tesseract.js), and Google Gemini.
 
-```
-extension/   Chrome extension (content script, service worker, offscreen OCR, popup, options, consent)
-backend/     FastAPI + SQLite: rule engine (BR-01..BR-08), Gemini proxy, logs, config
-eval/        Evaluation dataset + script (Rule-only vs LLM-only vs Hybrid)
+## Team & Roles (72ITSE41704 · Group 261_72ITSE41704_01)
+
+| Member | Student ID | Role & Owned Modules | Share |
+|---|---|---|---|
+| **Lưu Gia Bảo** (Leader) | `2474802010028` | Architecture, domain engine (`BR-01…BR-08`), services, Trust Console, evaluation harness, documentation | 40% |
+| **Trần Quang Minh** | `2474802010241` | Content script & reversible interventions, popup, options, consent, VI/EN i18n, accessibility | 33% |
+| **Nguyễn Trung Đức** | `2474802010092` | Public & admin API endpoints, 9-table DB & pooling, offscreen Tesseract OCR, Docker, CI, test setup | 27% |
+
+## Repository Structure
+
+```text
+backend/       FastAPI app (domain/, services/, api/, web/ Jinja2 console, db.py) + 80 pytest tests
+extension/     Chrome MV3 extension (content/, background.js, offscreen/, popup/, options/, consent/, lib/) + 13 node tests
+eval/          120-sample balanced dataset (EN/VI, 26 PNGs) + evaluation harness (RULE_ONLY vs LLM_ONLY vs HYBRID)
+docs/          Run guide (RUN_GUIDE.md), full test log (TEST_CASES.md), Week-7 self-check, demo seeder
+Dockerfile     Multi-stage Python 3.12 container image
+compose.yaml   FastAPI + PostgreSQL 16 stack with health check
 ```
 
-## Backend
+## Quick Start
+
+### 1. Backend & Trust Console
 
 ```bash
 cd backend
 python -m venv .venv
-.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+.venv\Scripts\activate              # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env          # then set GEMINI_API_KEY (leave empty to use the offline mock)
+copy .env.example .env              # set GEMINI_API_KEY (leave blank to use offline mock-1)
+ruff check app tests
+pytest -q                           # 80 passed
 uvicorn app.main:app --reload --port 8000
-pytest                          # 31 tests: BR-01..BR-08 + API
 ```
 
-Endpoints: `GET /health`, `GET /config`, `POST /analyze-text`, `POST /analyze-image`.
-The Gemini key lives only in `backend/.env` — never commit it, never put it in the extension.
-Set `BROWSIE_API_TOKEN` to require an `X-Browsie-Token` header (enter the same token in the extension options).
+- **Public API**: `GET /health`, `GET /config`, `GET /stats`, `POST /analyze-text`, `POST /analyze-image`, `POST /feedback`
+- **Trust Console**: `http://localhost:8000/admin`
+- **Sample local accounts** (after running `docs/tools/seed_demo.py`):
+  - `admin` / `ChangeMe123!` (`ADMIN`)
+  - `analyst` / `AnalystPass123` (`ANALYST` — read-only)
+  - `reviewer` / `ReviewerPass123` (`ADMIN`)
 
-## Extension
+### 2. Extension
 
 ```bash
 cd extension
-npm install      # also vendors Tesseract.js into extension/vendor (MV3 forbids remote code)
-npm test         # 8 tests: client rule engine + policy, JS/Python rule parity
+npm install                         # vendors Tesseract.js into extension/vendor/
+npm run lint
+npm test                            # 13 passed
 ```
 
-Load it: `chrome://extensions` → Developer mode → Load unpacked → select `extension/`.
-Accept the consent page, then browse. Right-click any image → "Analyze with AI Filter".
-Backend URL defaults to `http://localhost:8000` (change in Options).
+Load in Chrome/Edge: `chrome://extensions` → **Developer mode** → **Load unpacked** → select `extension/`.
 
-## Evaluation
+### 3. Docker Stack (PostgreSQL)
+
+```bash
+docker compose up --build
+```
+
+### 4. Evaluation (120 Samples)
 
 ```bash
 cd backend
-.venv\Scripts\python ..\eval\run_eval.py --sensitivity MEDIUM --json ..\eval\report.json
+.venv\Scripts\python.exe ..\eval\run_eval.py --sensitivity MEDIUM --json ..\eval\report_medium.json
 ```
 
-Reads every `eval/dataset/*.jsonl` (one JSON per line:
-`{"id","source":"TEXT|IMAGE","text","ocrText","imagePath","label","lang"}`), prints per-class P/R/F1,
-macro averages, FPR and latency p50/p95 per path, and stores rows in `evaluation_results`.
-`seed.jsonl` has 16 samples; the proposal target is ≥120 (30 per class, EN:VI ≈ 50:50).
-With the mock LLM the scores are trivially perfect — run with a real `GEMINI_API_KEY` for the report.
-
-## Team workflow
-
-See [WAVES.md](WAVES.md) for how the work is split into releases across the three members.
+See [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md) for detailed setup, [docs/TEST_CASES.md](docs/TEST_CASES.md) for `TC-01…TC-43`, and [WAVES.md](WAVES.md) for the 5-wave delivery breakdown across all three team members.
