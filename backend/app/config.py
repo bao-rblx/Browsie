@@ -16,6 +16,13 @@ def _csv(name: str, default: str) -> list[str]:
     return [s.strip() for s in os.getenv(name, default).split(",") if s.strip()]
 
 
+def _bool(name: str, default: bool = False) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
 @dataclass(frozen=True)
 class Settings:
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
@@ -36,6 +43,12 @@ class Settings:
     max_text_chars: int = field(default_factory=lambda: int(os.getenv("MAX_TEXT_CHARS", "8000")))
     max_image_bytes: int = field(default_factory=lambda: int(os.getenv("MAX_IMAGE_BYTES", str(5 * 1024 * 1024))))
     cors_origins: list[str] = field(default_factory=lambda: _csv("CORS_ORIGINS", "chrome-extension://*"))
+    # Admin console & session configuration
+    admin_username: str = field(default_factory=lambda: os.getenv("ADMIN_USERNAME", "admin"))
+    admin_password: str = field(default_factory=lambda: os.getenv("ADMIN_PASSWORD", "ChangeMe123!"))
+    admin_display_name: str = field(default_factory=lambda: os.getenv("ADMIN_DISPLAY_NAME", "Browsie Administrator"))
+    session_ttl_seconds: int = field(default_factory=lambda: int(os.getenv("SESSION_TTL_SECONDS", str(8 * 3600))))
+    cookie_secure: bool = field(default_factory=lambda: _bool("COOKIE_SECURE", False))
 
 
 settings = Settings()
