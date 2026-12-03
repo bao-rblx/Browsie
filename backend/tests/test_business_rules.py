@@ -1,4 +1,4 @@
-"""BR-01..BR-08 — deterministic tests, no real LLM (proposal §2.2.2)."""
+"""BR-01..BR-08 — deterministic tests, no real LLM (26 tests)."""
 import pytest
 
 from app.domain import (
@@ -24,6 +24,7 @@ class FakeLLM:
         self.label, self.confidence, self.rationale, self.fail = label, confidence, rationale, fail
         self.calls = 0
         self.last_image = None
+        self.last_lang = "vi"
 
     def _result(self):
         self.calls += 1
@@ -93,12 +94,24 @@ def test_br02_benign_text_no_llm():
 
 
 # BR-03 — allowlist precedence
-def test_br03_allowlist_skips_everything():
+def test_br03_allowlist_precedence():
     engine, llm = make_engine()
     req = DetectionRequest(SourceType.TEXT, SPAMMY + " " + GAMBLING, url="https://news.example.com/a")
     v = engine.analyze(req, MED, allowlist=[AllowlistEntry("example.com")])
     assert v.label == Label.BENIGN
+    assert v.model_version == "allowlist"
     assert llm.calls == 0 and v.rule_score == 0.0
+
+
+def test_br03_allowlist_skips_cached_warning():
+    engine, _ = make_engine(FakeLLM(Label.SPAM, 0.9))
+    engine.analyze(DetectionRequest(SourceType.TEXT, SPAMMY, url="https://news.example.com/a"), MED)
+    v2 = engine.analyze(
+        DetectionRequest(SourceType.TEXT, SPAMMY, url="https://news.example.com/a"),
+        MED,
+        allowlist=[AllowlistEntry("example.com")],
+    )
+    assert v2.label == Label.BENIGN and v2.model_version == "allowlist"
 
 
 def test_br03_invalid_domain_rejected():
@@ -121,18 +134,25 @@ def test_br04_high_confidence_kept():
 
 
 # BR-05 — gambling override
-def test_br05_gambling_ocr_overrides_benign_llm():
+def test_br05_gambling_override_ocr_over_benign_llm():
     engine, llm = make_engine(FakeLLM(Label.BENIGN, 0.99))
     req = DetectionRequest(SourceType.IMAGE, "img", ocr_text=GAMBLING, user_initiated=True)
     v = engine.analyze(req, MED, image_bytes=b"x")
     assert v.label == Label.GAMBLING_AD and v.is_positive()
-    assert llm.calls == 1  # BR-01 still respected
+    assert llm.calls == 1
 
 
-def test_br05_gambling_text_flags_without_llm():
+def test_br05_gambling_override_text_without_llm():
     engine, llm = make_engine(FakeLLM(Label.BENIGN, 0.99))
     v = engine.analyze(DetectionRequest(SourceType.TEXT, GAMBLING), SensitivityProfile.for_level("LOW"))
     assert v.label == Label.GAMBLING_AD and llm.calls == 0
+
+
+def test_br05_gambling_override_when_llm_fails_on_image():
+    engine, _ = make_engine(FakeLLM(fail=True))
+    req = DetectionRequest(SourceType.IMAGE, "img", ocr_text=GAMBLING, user_initiated=True)
+    v = engine.analyze(req, MED, image_bytes=b"x")
+    assert v.label == Label.GAMBLING_AD and v.confidence == 1.0
 
 
 # BR-06 — caching within TTL
@@ -154,7 +174,9 @@ def test_br06_cache_expires_text_10min_image_30min():
     v = engine.analyze(DetectionRequest(SourceType.TEXT, SPAMMY), MED)
     assert v.cache_hit is False and llm.calls == 2
 
-    img = lambda: DetectionRequest(SourceType.IMAGE, "img", ocr_text="hello")
+    def img():
+        return DetectionRequest(SourceType.IMAGE, "img", ocr_text="hello")
+
     engine.analyze(img(), MED, image_bytes=b"x")
     clock.t += 29 * 60
     assert engine.analyze(img(), MED, image_bytes=b"x").cache_hit is True
@@ -170,14 +192,14 @@ def test_br07_empty_ocr_still_sent():
     assert llm.last_image == (b"img-bytes", "")
 
 
-# BR-08 — backend failure → UNKNOWN, never BENIGN, not cached
+# BR-08 — backend failure -> UNKNOWN, never BENIGN, not cached
 def test_br08_failure_is_unknown_not_benign():
     engine, llm = make_engine(FakeLLM(fail=True))
     v = engine.analyze(DetectionRequest(SourceType.TEXT, SPAMMY), MED)
     assert v.label == Label.UNKNOWN and v.confidence == 0.0
-    assert "không khả dụng" in v.rationale.lower()  # Vietnamese is the default language
+    assert "không khả dụng" in v.rationale.lower()
     engine.analyze(DetectionRequest(SourceType.TEXT, SPAMMY), MED)
-    assert llm.calls == 2  # failure was not cached
+    assert llm.calls == 2
 
 
 def test_br08_image_failure_unknown():
@@ -187,13 +209,21 @@ def test_br08_image_failure_unknown():
 
 
 # Language: rationales follow the requested language; cache is per language
-def test_rationale_language_vi_default_and_en():
+def test_rationale_language_benign_vi_and_en():
     engine, _ = make_engine()
     vi = engine.analyze(DetectionRequest(SourceType.TEXT, BENIGN), MED)
     en = engine.analyze(DetectionRequest(SourceType.TEXT, BENIGN), MED, lang="en")
     assert vi.rationale == "Không tìm thấy dấu hiệu đáng ngờ"
     assert en.rationale == "No suspicious patterns found"
-    assert en.cache_hit is False  # different language → different cache entry
+    assert en.cache_hit is False
+
+
+def test_rationale_language_gambling_vi_and_en():
+    engine, _ = make_engine()
+    vi = engine.analyze(DetectionRequest(SourceType.TEXT, GAMBLING), MED)
+    en = engine.analyze(DetectionRequest(SourceType.TEXT, GAMBLING), MED, lang="en")
+    assert "cờ bạc" in vi.rationale
+    assert "Gambling" in en.rationale and en.cache_hit is False
 
 
 def test_lang_forwarded_to_llm_and_unknown_lang_falls_back_to_vi():
@@ -204,14 +234,18 @@ def test_lang_forwarded_to_llm_and_unknown_lang_falls_back_to_vi():
     assert llm.last_lang == "vi"
 
 
+def test_unknown_lang_failure_falls_back_to_vi():
+    engine, _ = make_engine(FakeLLM(fail=True))
+    v = engine.analyze(DetectionRequest(SourceType.TEXT, SPAMMY), MED, lang="fr")
+    assert v.label == Label.UNKNOWN and "không khả dụng" in v.rationale
+
+
 # Domain helpers
-def test_ruleset_score_bounded_and_monotonic():
+def test_domain_helpers_and_sensitivity():
     rs = default_ruleset()
     assert rs.score("") == 0.0
     assert 0.0 < rs.score("click here") <= rs.score("click here, you have won a prize") <= 1.0
 
-
-def test_history_max_size():
     h = DetectionHistory(max_size=3)
     for i in range(5):
         h.add(DetectionRequest(SourceType.TEXT, str(i)), Verdict(Label.BENIGN, 1, "ok"))
@@ -219,23 +253,7 @@ def test_history_max_size():
     h.clear()
     assert h.to_json() == []
 
-
-def test_verdict_is_positive():
     assert Verdict(Label.SPAM, 0.9, "").is_positive()
     assert not Verdict(Label.UNKNOWN, 0.9, "").is_positive()
     assert not Verdict(Label.BENIGN, 0.9, "").is_positive()
-
-
-# Language of rule-produced rationales (VI default, EN on request)
-def test_rationale_language_vi_default_and_en():
-    engine, _ = make_engine()
-    vi = engine.analyze(DetectionRequest(SourceType.TEXT, GAMBLING), MED)
-    en = engine.analyze(DetectionRequest(SourceType.TEXT, GAMBLING), MED, lang="en")
-    assert "cờ bạc" in vi.rationale
-    assert "Gambling" in en.rationale and en.cache_hit is False  # cache is per language
-
-
-def test_unknown_lang_falls_back_to_vi():
-    engine, _ = make_engine(FakeLLM(fail=True))
-    v = engine.analyze(DetectionRequest(SourceType.TEXT, SPAMMY), MED, lang="fr")
-    assert v.label == Label.UNKNOWN and "không khả dụng" in v.rationale
+    assert {SensitivityLevel.LOW, SensitivityLevel.MEDIUM, SensitivityLevel.HIGH} == set(SensitivityLevel)
