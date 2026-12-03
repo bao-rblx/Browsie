@@ -1,6 +1,6 @@
-"""Domain model (proposal §2.2.2): 7 classes + enumerations.
+"""Domain model: 11 classes + enumerations.
 
-Pure Python, no I/O — everything here is unit-testable without an LLM.
+Pure Python, no I/O — everything here is unit-testable without an LLM or DB.
 """
 from __future__ import annotations
 
@@ -38,6 +38,17 @@ class SensitivityLevel(str, Enum):
     HIGH = "HIGH"
 
 
+class Role(str, Enum):
+    ADMIN = "ADMIN"
+    ANALYST = "ANALYST"
+
+
+class FeedbackStatus(str, Enum):
+    OPEN = "OPEN"
+    REVIEWED = "REVIEWED"
+    DISMISSED = "DISMISSED"
+
+
 CATEGORY_TO_LABEL = {
     RuleCategory.SPAM: Label.SPAM,
     RuleCategory.FAKE_NEWS: Label.FAKE_NEWS,
@@ -48,7 +59,7 @@ CATEGORY_TO_LABEL = {
 @dataclass
 class DetectionRequest:
     source_type: SourceType
-    raw_content: str = ""          # page text, or image dataURL/URL for IMAGE
+    raw_content: str = ""          # page text, or image hash for IMAGE
     ocr_text: str = ""
     url: str = ""
     id: str = field(default_factory=lambda: uuid.uuid4().hex)
@@ -82,6 +93,7 @@ class Verdict:
     cache_hit: bool = False
     llm_called: bool = False
     rule_score: float = 0.0
+    detection_id: Optional[int] = None
 
     def __post_init__(self) -> None:
         self.confidence = max(0.0, min(1.0, float(self.confidence)))
@@ -90,7 +102,7 @@ class Verdict:
         return self.label not in (Label.BENIGN, Label.UNKNOWN)
 
     def to_dict(self) -> dict:
-        return {
+        out = {
             "label": self.label.value,
             "confidence": round(self.confidence, 4),
             "rationale": self.rationale,
@@ -100,6 +112,9 @@ class Verdict:
             "llmCalled": self.llm_called,
             "ruleScore": round(self.rule_score, 4),
         }
+        if self.detection_id is not None:
+            out["detectionId"] = self.detection_id
+        return out
 
     @classmethod
     def unavailable(cls) -> "Verdict":
@@ -114,6 +129,7 @@ class Rule:
     weight: float
     category: RuleCategory
     enabled: bool = True
+    description: str = ""
     _compiled: Optional[re.Pattern] = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -127,9 +143,9 @@ class Rule:
 
 @dataclass
 class RuleSet:
-    id: str
-    name: str
-    version: str
+    id: str = "default"
+    name: str = "Browsie rules"
+    version: str = "1.0.0"
     rules: list[Rule] = field(default_factory=list)
 
     def matching(self, text: str) -> list[Rule]:
@@ -220,3 +236,108 @@ _PROFILES = {
     SensitivityLevel.MEDIUM: SensitivityProfile(SensitivityLevel.MEDIUM, 0.50, 0.60),
     SensitivityLevel.HIGH: SensitivityProfile(SensitivityLevel.HIGH, 0.30, 0.40),
 }
+
+
+@dataclass
+class DetectionRecord:
+    id: int
+    timestamp: float
+    source_type: SourceType
+    label: Label
+    confidence: float
+    site_hash: str
+    llm_called: bool
+    cache_hit: bool
+    latency_ms: float
+    model_version: str
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "timestamp": self.timestamp,
+            "sourceType": self.source_type.value,
+            "label": self.label.value,
+            "confidence": round(self.confidence, 4),
+            "siteHash": self.site_hash,
+            "llmCalled": self.llm_called,
+            "cacheHit": self.cache_hit,
+            "latencyMs": round(self.latency_ms, 1),
+            "modelVersion": self.model_version,
+        }
+
+
+@dataclass
+class Feedback:
+    id: int
+    detection_id: int
+    reported_label: Label
+    suggested_label: Label
+    note: str = ""
+    status: FeedbackStatus = FeedbackStatus.OPEN
+    created_at: float = field(default_factory=time.time)
+
+    def __post_init__(self) -> None:
+        if self.suggested_label == Label.UNKNOWN:
+            raise ValueError("Suggested label cannot be UNKNOWN")
+        if self.suggested_label == self.reported_label:
+            raise ValueError("Suggested label must differ from the detected label")
+        self.note = (self.note or "").strip()[:500]
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "detectionId": self.detection_id,
+            "reportedLabel": self.reported_label.value,
+            "suggestedLabel": self.suggested_label.value,
+            "note": self.note,
+            "status": self.status.value,
+            "createdAt": self.created_at,
+        }
+
+
+@dataclass
+class AuditEvent:
+    id: int
+    actor: str
+    action: str
+    target: str
+    detail: str = ""
+    ip: str = ""
+    created_at: float = field(default_factory=time.time)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "actor": self.actor,
+            "action": self.action,
+            "target": self.target,
+            "detail": self.detail,
+            "ip": self.ip,
+            "createdAt": self.created_at,
+        }
+
+
+@dataclass
+class AdminUser:
+    id: int
+    username: str
+    display_name: str
+    role: Role
+    active: bool = True
+    password_hash: str = ""
+    failed_attempts: int = 0
+    locked_until: float = 0.0
+    last_login_at: Optional[float] = None
+
+    def can_write(self) -> bool:
+        return self.active and self.role == Role.ADMIN
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "username": self.username,
+            "displayName": self.display_name,
+            "role": self.role.value,
+            "active": self.active,
+            "lastLoginAt": self.last_login_at,
+        }
