@@ -1,9 +1,9 @@
 // Background service worker: rule pre-filter, backend calls, context menu, OCR orchestration,
-// per-tab detection state and badge.
+// per-tab detection state, global allowlist sync and feedback submission.
 import { api } from "./lib/api.js";
 import { DEFAULT_RULES, DEFAULT_RULES_VERSION } from "./lib/default-rules.js";
 import {
-  LABEL_TEXT, hostOf, isAllowlisted, isPositive, localGamblingVerdict, textDecision, unavailableVerdict,
+  LABEL_TEXT, hostOf, isAllowlisted, isPositive, localGamblingVerdict, mergeAllowlists, textDecision, unavailableVerdict,
 } from "./lib/policy.js";
 import { RuleSet } from "./lib/rules.js";
 import { addHistory, getSettings, saveSettings } from "./lib/storage.js";
@@ -11,7 +11,7 @@ import { STRINGS, t } from "./lib/i18n.js";
 
 const MENU_ID = "browsie-analyze-image";
 const RULES_MAX_AGE_MS = 60 * 60 * 1000;
-const TEXT_TTL_MS = 10 * 60 * 1000; // BR-06 (client-side mirror of the backend cache)
+const TEXT_TTL_MS = 10 * 60 * 1000; // BR-06
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 // ---------------------------------------------------------------- install / consent
@@ -27,33 +27,45 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 
 chrome.runtime.onStartup.addListener(refreshBadges);
 
-// ---------------------------------------------------------------- rules
+// ---------------------------------------------------------------- rules & global allowlist
 
-let rulesetPromise = null;
+let configPromise = null;
 
-async function loadRuleset() {
+async function loadRemoteConfig() {
   const { rulesCache } = await chrome.storage.local.get("rulesCache");
   if (rulesCache && Date.now() - rulesCache.fetchedAt < RULES_MAX_AGE_MS) {
-    return new RuleSet(rulesCache.rules, rulesCache.version);
+    return {
+      ruleset: new RuleSet(rulesCache.rules, rulesCache.version),
+      globalAllowlist: rulesCache.globalAllowlist || [],
+    };
   }
   try {
     const cfg = await api.config(await getSettings());
+    const globalAllowlist = cfg.globalAllowlist || [];
     await chrome.storage.local.set({
-      rulesCache: { rules: cfg.rules, version: cfg.rulesetVersion, fetchedAt: Date.now() },
+      rulesCache: {
+        rules: cfg.rules,
+        version: cfg.rulesetVersion,
+        globalAllowlist,
+        fetchedAt: Date.now(),
+      },
     });
-    return new RuleSet(cfg.rules, cfg.rulesetVersion);
+    return { ruleset: new RuleSet(cfg.rules, cfg.rulesetVersion), globalAllowlist };
   } catch {
-    // Backend offline: use the last known rules, else the bundled copy. Retry on next wake-up.
-    rulesetPromise = null;
-    return rulesCache
-      ? new RuleSet(rulesCache.rules, rulesCache.version)
-      : new RuleSet(DEFAULT_RULES, DEFAULT_RULES_VERSION);
+    configPromise = null;
+    if (rulesCache) {
+      return {
+        ruleset: new RuleSet(rulesCache.rules, rulesCache.version),
+        globalAllowlist: rulesCache.globalAllowlist || [],
+      };
+    }
+    return { ruleset: new RuleSet(DEFAULT_RULES, DEFAULT_RULES_VERSION), globalAllowlist: [] };
   }
 }
 
-function getRuleset() {
-  rulesetPromise ??= loadRuleset();
-  return rulesetPromise;
+function getRemoteConfig() {
+  configPromise ??= loadRemoteConfig();
+  return configPromise;
 }
 
 // ---------------------------------------------------------------- per-tab state (storage.session)
@@ -61,7 +73,6 @@ function getRuleset() {
 const tabKey = (tabId) => `tab:${tabId}`;
 const locks = new Map();
 
-/** Serialise read-modify-write on a tab's state so concurrent messages don't clobber each other. */
 function withTab(tabId, fn) {
   const prev = locks.get(tabId) || Promise.resolve();
   const next = prev.then(async () => {
@@ -110,7 +121,6 @@ async function refreshBadges() {
   for (const tab of await chrome.tabs.query({})) updateBadge(tab.id).catch(() => {});
 }
 
-// Settings changed anywhere (popup / options / consent) → clear tab state and tell pages to re-scan.
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== "local" || !changes.settings) return;
   const oldS = changes.settings.oldValue || {};
@@ -120,7 +130,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
   if (oldS.backendUrl !== newS.backendUrl) {
     await chrome.storage.local.remove("rulesCache");
-    rulesetPromise = null;
+    configPromise = null;
   }
   textCache.clear();
   for (const tab of await chrome.tabs.query({})) {
@@ -131,7 +141,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 
 // ---------------------------------------------------------------- text path (UC1)
 
-const textCache = new Map(); // text → { verdict, expires }
+const textCache = new Map();
 
 function cacheGet(text) {
   const hit = textCache.get(text);
@@ -141,50 +151,48 @@ function cacheGet(text) {
 }
 
 function cachePut(text, verdict) {
-  if (verdict.label === "UNKNOWN") return; // never cache failures
+  if (verdict.label === "UNKNOWN") return;
   if (textCache.size > 2000) textCache.delete(textCache.keys().next().value);
   textCache.set(text, { verdict, expires: Date.now() + TEXT_TTL_MS });
 }
 
-/** Precondition checks shared by both paths. Returns a reason string when scanning must stop. */
-function blockedReason(s, url) {
+function blockedReason(s, url, globalAllowlist = []) {
   if (!s.consented) return "consent";
   if (!s.enabled) return "disabled";
-  if (isAllowlisted(hostOf(url), s.allowlist)) return "allowlisted"; // BR-03
+  const merged = mergeAllowlists(globalAllowlist, s.allowlist);
+  if (isAllowlisted(hostOf(url), merged)) return "allowlisted"; // BR-03, BR-12
   return null;
 }
 
-async function analyzeChunk(s, ruleset, text, url) {
+async function analyzeChunk(s, ruleset, globalAllowlist, text, url) {
   const cached = cacheGet(text);
   if (cached) return cached;
   const d = textDecision(ruleset, text, s.sensitivity);
   if (!d.send) {
-    // BR-02: below threshold → benign locally; the text never leaves the device.
     return { label: "BENIGN", confidence: 1 - d.score, rationale: t(s.lang, "why.noSuspicious"), ruleScore: d.score, llmCalled: false };
   }
   try {
-    const v = await api.analyzeText(s, text, url);
+    const v = await api.analyzeText(s, text, url, globalAllowlist);
     cachePut(text, v);
     return v;
   } catch (e) {
     console.warn("[Browsie] analyze-text failed:", e.message);
-    return d.hard ? localGamblingVerdict(t(s.lang, "why.gamblingText")) : unavailableVerdict(t(s.lang, "why.unavailable")); // BR-05 / BR-08
+    return d.hard ? localGamblingVerdict(t(s.lang, "why.gamblingText")) : unavailableVerdict(t(s.lang, "why.unavailable"));
   }
 }
 
 async function scanChunks(tab, chunks) {
   const s = await getSettings();
-  const reason = blockedReason(s, tab.url);
+  const { ruleset, globalAllowlist } = await getRemoteConfig();
+  const reason = blockedReason(s, tab.url, globalAllowlist);
   if (reason) return { skipped: reason };
 
-  const ruleset = await getRuleset();
   const verdicts = {};
-  // Small concurrency limit so a long page doesn't fire dozens of requests at once.
   const queue = [...chunks];
   const workers = Array.from({ length: 3 }, async () => {
     while (queue.length) {
       const c = queue.shift();
-      verdicts[c.id] = await analyzeChunk(s, ruleset, c.text, tab.url);
+      verdicts[c.id] = await analyzeChunk(s, ruleset, globalAllowlist, c.text, tab.url);
     }
   });
   await Promise.all(workers);
@@ -208,6 +216,7 @@ async function scanChunks(tab, chunks) {
 function historyEntry(sourceType, url, v, snippet = "") {
   return {
     id: crypto.randomUUID(),
+    detectionId: v.detectionId ?? null,
     timestamp: Date.now(),
     sourceType,
     url,
@@ -227,7 +236,8 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 async function analyzeImage(info, tab) {
   const send = (msg) => chrome.tabs.sendMessage(tab.id, msg, { frameId: info.frameId ?? 0 }).catch(() => {});
   const s = await getSettings();
-  const reason = blockedReason(s, tab.url);
+  const { ruleset, globalAllowlist } = await getRemoteConfig();
+  const reason = blockedReason(s, tab.url, globalAllowlist);
   if (reason === "consent") return chrome.tabs.create({ url: "consent/consent.html" });
   if (reason === "disabled") return send({ type: "toast", text: t(s.lang, "bg.off") });
   if (reason === "allowlisted") return send({ type: "toast", text: t(s.lang, "bg.allowlisted", { host: hostOf(tab.url) }) });
@@ -239,10 +249,9 @@ async function analyzeImage(info, tab) {
   let ocrText = "";
   try {
     const { dataUrl, mimeType } = await readImage(info.srcUrl, tab.id, info.frameId ?? 0);
-    if (s.ocrEnabled) ocrText = await runOcr(dataUrl); // BR-07: empty OCR still continues
-    const ruleset = await getRuleset();
+    if (s.ocrEnabled) ocrText = await runOcr(dataUrl);
     try {
-      verdict = await api.analyzeImage(s, { imageBase64: dataUrl, mimeType, ocrText }, tab.url); // BR-01
+      verdict = await api.analyzeImage(s, { imageBase64: dataUrl, mimeType, ocrText }, tab.url, globalAllowlist);
     } catch (e) {
       console.warn("[Browsie] analyze-image failed:", e.message);
       verdict = ruleset.hasHardGamblingHit(ocrText)
@@ -267,7 +276,6 @@ async function analyzeImage(info, tab) {
 async function readImage(src, tabId, frameId) {
   let blob;
   if (src.startsWith("blob:")) {
-    // blob: URLs belong to the page's origin, so only the content script can read them.
     const res = await chrome.tabs.sendMessage(tabId, { type: "readBlob", src }, { frameId });
     if (!res?.dataUrl) throw new Error(res?.error || "blob not readable");
     blob = await (await fetch(res.dataUrl)).blob();
@@ -320,7 +328,7 @@ async function runOcr(dataUrl) {
 // ---------------------------------------------------------------- messages
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg?.target === "offscreen") return false; // meant for the offscreen document
+  if (msg?.target === "offscreen") return false;
   const handler = handlers[msg?.type];
   if (!handler) return false;
   Promise.resolve(handler(msg, sender))
@@ -330,15 +338,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 const handlers = {
-  // content → bg
   scanChunks: (msg, sender) => scanChunks(sender.tab, msg.chunks || []),
   dismiss: async (msg, sender) => {
     await withTab(sender.tab.id, (st) => { st.items = st.items.filter((i) => i.id !== msg.itemId); });
     await updateBadge(sender.tab.id);
     return { ok: true };
   },
-
-  // popup / options / content → bg
   allowlistDomain: async (msg) => {
     const s = await getSettings();
     if (!s.allowlist.some((e) => e.domain === msg.domain)) {
@@ -350,7 +355,12 @@ const handlers = {
     const { lang } = await getSettings();
     const dict = STRINGS[lang] || STRINGS.en;
     const labels = Object.fromEntries(Object.keys(LABEL_TEXT).map((k) => [k, dict[`label.${k}`] || LABEL_TEXT[k]]));
-    return { ...(await getTabState(msg.tabId)), labels };
+    const { globalAllowlist } = await getRemoteConfig();
+    return { ...(await getTabState(msg.tabId)), labels, globalAllowlist };
+  },
+  getConfig: async () => {
+    const { ruleset, globalAllowlist } = await getRemoteConfig();
+    return { rulesetVersion: ruleset.version, globalAllowlist };
   },
   dismissItem: async (msg) => {
     await withTab(msg.tabId, (st) => { st.items = st.items.filter((i) => i.id !== msg.itemId); });
@@ -358,14 +368,22 @@ const handlers = {
     chrome.tabs.sendMessage(msg.tabId, { type: "dismissItem", itemId: msg.itemId }).catch(() => {});
     return { ok: true };
   },
+  reportFeedback: async (msg) => {
+    const s = await getSettings();
+    return await api.reportFeedback(s, {
+      detectionId: msg.detectionId,
+      suggestedLabel: msg.suggestedLabel,
+      note: msg.note || "",
+    });
+  },
   health: async () => {
     try { return { ok: true, ...(await api.health(await getSettings())) }; }
     catch (e) { return { ok: false, error: e.message }; }
   },
   reloadRules: async () => {
     await chrome.storage.local.remove("rulesCache");
-    rulesetPromise = null;
-    const rs = await getRuleset();
-    return { version: rs.version, count: rs.rules.length };
+    configPromise = null;
+    const { ruleset, globalAllowlist } = await getRemoteConfig();
+    return { version: ruleset.version, count: ruleset.rules.length, globalAllowlist };
   },
 };
