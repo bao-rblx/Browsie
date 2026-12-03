@@ -1,0 +1,226 @@
+{
+  "runId": "20261203-010329-701ff8",
+  "samples": 120,
+  "model": "mock-1",
+  "rulesetVersion": "1.0.0",
+  "promptVersion": "p2",
+  "sensitivity": "MEDIUM",
+  "configs": {
+    "RULE_ONLY": {
+      "per_class": {
+        "BENIGN": {
+          "precision": 0.967741935483871,
+          "recall": 1.0,
+          "f1": 0.9836065573770492,
+          "support": 30
+        },
+        "SPAM": {
+          "precision": 0.9375,
+          "recall": 1.0,
+          "f1": 0.967741935483871,
+          "support": 30
+        },
+        "FAKE_NEWS": {
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1": 0.9473684210526316,
+          "support": 30
+        },
+        "GAMBLING_AD": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 30
+        }
+      },
+      "confusion": {
+        "BENIGN": {
+          "BENIGN": 30,
+          "SPAM": 0,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "SPAM": {
+          "BENIGN": 0,
+          "SPAM": 30,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "FAKE_NEWS": {
+          "BENIGN": 1,
+          "SPAM": 2,
+          "FAKE_NEWS": 27,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "GAMBLING_AD": {
+          "BENIGN": 0,
+          "SPAM": 0,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 30,
+          "UNKNOWN": 0
+        }
+      },
+      "macro_precision": 0.9763104838709677,
+      "macro_recall": 0.975,
+      "macro_f1": 0.974679228478388,
+      "fpr": 0.0,
+      "latency_ms": {
+        "TEXT": {
+          "p50": 0.02390000008745119,
+          "p95": 0.030199999855540227
+        },
+        "IMAGE": {
+          "p50": 4.447300000265386,
+          "p95": 5.591300000105548
+        }
+      }
+    },
+    "LLM_ONLY": {
+      "per_class": {
+        "BENIGN": {
+          "precision": 0.967741935483871,
+          "recall": 1.0,
+          "f1": 0.9836065573770492,
+          "support": 30
+        },
+        "SPAM": {
+          "precision": 0.9375,
+          "recall": 1.0,
+          "f1": 0.967741935483871,
+          "support": 30
+        },
+        "FAKE_NEWS": {
+          "precision": 1.0,
+          "recall": 0.9,
+          "f1": 0.9473684210526316,
+          "support": 30
+        },
+        "GAMBLING_AD": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 30
+        }
+      },
+      "confusion": {
+        "BENIGN": {
+          "BENIGN": 30,
+          "SPAM": 0,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "SPAM": {
+          "BENIGN": 0,
+          "SPAM": 30,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "FAKE_NEWS": {
+          "BENIGN": 1,
+          "SPAM": 2,
+          "FAKE_NEWS": 27,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "GAMBLING_AD": {
+          "BENIGN": 0,
+          "SPAM": 0,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 30,
+          "UNKNOWN": 0
+        }
+      },
+      "macro_precision": 0.9763104838709677,
+      "macro_recall": 0.975,
+      "macro_f1": 0.974679228478388,
+      "fpr": 0.0,
+      "latency_ms": {
+        "TEXT": {
+          "p50": 0.0411000000895001,
+          "p95": 0.05469999996421393
+        },
+        "IMAGE": {
+          "p50": 0.09900000031848322,
+          "p95": 0.18540000019129366
+        }
+      }
+    },
+    "HYBRID": {
+      "per_class": {
+        "BENIGN": {
+          "precision": 0.7317073170731707,
+          "recall": 1.0,
+          "f1": 0.8450704225352113,
+          "support": 30
+        },
+        "SPAM": {
+          "precision": 0.9259259259259259,
+          "recall": 0.8333333333333334,
+          "f1": 0.8771929824561403,
+          "support": 30
+        },
+        "FAKE_NEWS": {
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.888888888888889,
+          "support": 30
+        },
+        "GAMBLING_AD": {
+          "precision": 1.0,
+          "recall": 0.9333333333333333,
+          "f1": 0.9655172413793104,
+          "support": 30
+        }
+      },
+      "confusion": {
+        "BENIGN": {
+          "BENIGN": 30,
+          "SPAM": 0,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "SPAM": {
+          "BENIGN": 5,
+          "SPAM": 25,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "FAKE_NEWS": {
+          "BENIGN": 4,
+          "SPAM": 2,
+          "FAKE_NEWS": 24,
+          "GAMBLING_AD": 0,
+          "UNKNOWN": 0
+        },
+        "GAMBLING_AD": {
+          "BENIGN": 2,
+          "SPAM": 0,
+          "FAKE_NEWS": 0,
+          "GAMBLING_AD": 28,
+          "UNKNOWN": 0
+        }
+      },
+      "macro_precision": 0.9144083107497741,
+      "macro_recall": 0.8916666666666667,
+      "macro_f1": 0.8941673838148877,
+      "fpr": 0.0,
+      "latency_ms": {
+        "TEXT": {
+          "p50": 0.0617999999121821,
+          "p95": 0.11150000000270666
+        },
+        "IMAGE": {
+          "p50": 0.16150000010384247,
+          "p95": 0.2465000002302986
+        }
+      }
+    }
+  }
+}
